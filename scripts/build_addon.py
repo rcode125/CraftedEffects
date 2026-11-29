@@ -73,7 +73,7 @@ def validate_relics():
         if found != expected_files:
             fail(f"{folder}/ must contain exactly {sorted(expected_files)}, found extra/missing: {found ^ expected_files}")
 
-    for name, _texture, geometry, _build in content.FX_ENTITIES:
+    for name, _texture, geometry, _build, _material in content.FX_ENTITIES:
         identifier = f"{content.NAMESPACE}:{name}"
         if load_json(BP_DIR / "entities" / f"{name}.json")["minecraft:entity"]["description"]["identifier"] != identifier:
             fail(f"{name}: wrong behavior entity identifier")
@@ -104,9 +104,9 @@ def validate_relics():
             fail(f"{name}: name missing in en_US.lang")
 
         if name in stealing_names:
-            recipe = load_json(BP_DIR / "recipes" / f"{name}.json")["minecraft:recipe_shapeless"]
-            if recipe["result"] != {"item": full_id, "count": 1}:
-                fail(f"{name}: recipe result does not match the item")
+            recipe = load_json(BP_DIR / "recipes" / f"{name}.json")["minecraft:recipe_brewing_container"]
+            if recipe["output"] != full_id or "brewing_stand" not in recipe["tags"]:
+                fail(f"{name}: brewing recipe output does not match the item")
             continue
         recipe = load_json(BP_DIR / "recipes" / f"{name}.json")["minecraft:recipe_shaped"]
         if recipe["result"] != {"item": full_id, "count": 1}:

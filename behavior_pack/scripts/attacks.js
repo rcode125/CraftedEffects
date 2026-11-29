@@ -2,9 +2,9 @@ import { EntityDamageCause, system, world } from "@minecraft/server";
 import { relicConfig, relicKey } from "./config.js";
 import { registeredSerial, serialOf } from "./registry.js";
 import { isInAutoMace, startAutoMace } from "./automace.js";
-import { SHIELD_DOME, SWORD_FX, moveFx, removeFx, spawnFx } from "./fx.js";
+import { BUBBLE_FX, SHIELD_DOME, SWORD_FX, moveFx, removeFx, spawnFx } from "./fx.js";
 import { protect } from "./protection.js";
-import { distance, isValidTarget, lookedAtOrNearest, nearbyTargets, normalize } from "./targets.js";
+import { distance, lookedAtOrNearest, nearbyTargets, normalize } from "./targets.js";
 
 const cooldowns = new Map(); // "playerId:relicKey" -> tick when ready again
 
@@ -25,19 +25,21 @@ const COMET_COUNT = 8;
 const COMET_RING_RADIUS = 6;
 const COMET_HEIGHT = 10;
 const COMET_POWER = 4;
-const AEGIS_RADIUS = 3.5;
-const AEGIS_TICKS = 100; // 5 seconds
-const AEGIS_CONTACT_DAMAGE = 2;
-const AEGIS_HIT_DAMAGE = 4;
+const AEGIS_RADIUS = 3.5; // must match the dome model (scripts/generate_content.py: 56 pixels)
+const AEGIS_CENTER_HEIGHT = 0.75; // the dome is centred 12 pixels above the feet
+const AEGIS_WALL_GAP = 0.6; // enemies are set this far outside the wall
+const AEGIS_TICKS = 200; // 10 seconds
 const AEGIS_FINAL_RADIUS = 10;
 const AEGIS_FINAL_PUSH = 4.5; // about 20 blocks
 const BUBBLE_TICKS = 200; // 10 seconds
 const BUBBLE_DAMAGE = 2; // 1 heart per second
 const BUBBLE_REACH = 13; // normal reach + 10
-const BUBBLE_REACH_DAMAGE = 4;
+const BUBBLE_HIT_DAMAGE = 6; // 3 hearts per hit of the owner into the bubble
+const BUBBLE_HIT_EVERY = 8; // ticks between two hits into the bubble
 
 const shields = new Map(); // player id -> tick when the shield ends
 const bubbles = new Map(); // trapped entity id -> { ownerId, until }
+let bubbleHit = false; // true while the owner's hit into the bubble is dealt
 
 function playSound(player, sound, location = player.location) {
   try {
@@ -117,15 +119,15 @@ function cometImpact(owner, dimension, location, lavaBlock) {
   }
   // No "source": protect() already keeps the owner safe, and passing the player fails for some player types.
   dimension.createExplosion(location, COMET_POWER, { breaksBlocks: true, causesFire: false });
-  // Lava where the comet struck (the explosion may have cleared the spot). The setblock
-  // command places a real source block with a block update, so the lava flows.
+  // Lava where the comet struck (the explosion may have cleared the spot). On Bedrock
+  // "minecraft:lava" is still lava that never spreads; "flowing_lava" is a source block that flows.
   for (const block of [lavaBlock, dimension.getBlock(location), lavaBlock?.below()]) {
     if (block?.isValid && block.isAir) {
       const { x, y, z } = block.location;
       try {
-        dimension.runCommand(`setblock ${x} ${y} ${z} lava`);
+        dimension.runCommand(`setblock ${x} ${y} ${z} flowing_lava`);
       } catch {
-        block.setType("minecraft:lava");
+        block.setType("minecraft:flowing_lava");
       }
       break;
     }
@@ -158,6 +160,33 @@ function bubbleParticles(dimension, center, tick) {
         y: center.y + 0.9 + Math.cos(phi) * 1.3,
         z: center.z + Math.sin(theta) * Math.sin(phi) * 1.3,
       });
+    }
+  }
+}
+
+/**
+ * The shield dome is a solid wall: enemies that are inside (or try to get in) are set back just
+ * outside of it - no damage, no knockback. The dome is a half sphere around the player's hips.
+ */
+function keepOutside(player) {
+  const center = { x: player.location.x, y: player.location.y + AEGIS_CENTER_HEIGHT, z: player.location.z };
+  for (const target of nearbyTargets(player, AEGIS_RADIUS + 3)) {
+    const body = { x: target.location.x, y: target.location.y + 0.9, z: target.location.z };
+    if (body.y < player.location.y - 1) continue; // below the dome
+    if (distance(body, center) >= AEGIS_RADIUS + 0.4) continue;
+    let away = { x: body.x - center.x, y: 0, z: body.z - center.z };
+    if (Math.hypot(away.x, away.z) < 0.01) away = { x: 1, y: 0, z: 0 };
+    away = normalize(away);
+    // Out through the side wall, on the same height (a creature on top of the dome stays on top).
+    const outside = {
+      x: center.x + away.x * (AEGIS_RADIUS + AEGIS_WALL_GAP),
+      y: target.location.y,
+      z: center.z + away.z * (AEGIS_RADIUS + AEGIS_WALL_GAP),
+    };
+    try {
+      target.teleport(outside, { rotation: target.getRotation(), keepVelocity: false });
+    } catch {
+      // Chunk not loaded - not important.
     }
   }
 }
@@ -249,13 +278,12 @@ const ATTACKS = {
     return true;
   },
 
-  /** A dome of shields for 5 s: you float, regenerate and heal; enemies are thrown back and hurt. */
+  /**
+   * A closed dome of shields for 10 s: you float, regenerate and heal. Enemies are not thrown away
+   * and take no damage; they simply cannot get through the wall. At the end the shield bursts.
+   */
   aegis(player) {
     const dimension = player.dimension;
-    for (const target of nearbyTargets(player, 6)) {
-      target.applyDamage(AEGIS_CONTACT_DAMAGE, { cause: EntityDamageCause.entityAttack, damagingEntity: player });
-      pushAway(player.location, target, 3.5, 0.6);
-    }
     playSound(player, "beacon.activate");
     player.addEffect("regeneration", AEGIS_TICKS, { amplifier: 2, showParticles: true }); // 3x regeneration
     player.addEffect("levitation", 15, { amplifier: 0, showParticles: false });
@@ -263,7 +291,7 @@ const ATTACKS = {
     protect(player, "fall", AEGIS_TICKS + 60);
     shields.set(player.id, system.currentTick + AEGIS_TICKS);
     const dome = spawnFx(dimension, SHIELD_DOME, player.location);
-    const lastContact = new Map(); // target id -> tick
+    keepOutside(player); // whoever stands inside right now is put outside (not thrown)
     repeat(AEGIS_TICKS, 1, (tick) => {
       if (!player.isValid) {
         removeFx(dome);
@@ -271,15 +299,7 @@ const ATTACKS = {
       }
       const center = player.location;
       moveFx(dome, center);
-      if (tick % 5 === 0) {
-        for (const target of nearbyTargets(player, AEGIS_RADIUS)) {
-          pushAway(center, target, 2.5, 0.4);
-          if ((lastContact.get(target.id) ?? -99) + 10 <= tick) {
-            lastContact.set(target.id, tick);
-            target.applyDamage(AEGIS_CONTACT_DAMAGE, { cause: EntityDamageCause.entityAttack, damagingEntity: player });
-          }
-        }
-      }
+      keepOutside(player);
       if (tick % 20 === 0) {
         player.addEffect("saturation", 20, { amplifier: 0, showParticles: false });
         const hp = player.getComponent("minecraft:health");
@@ -299,7 +319,10 @@ const ATTACKS = {
     return true;
   },
 
-  /** Traps the target in a water bubble for 10 s: constant damage, no escape, no hitting, no eating. */
+  /**
+   * Traps the target (creature or player) in a visible water bubble for 10 s: damage every second,
+   * no escape, no hitting, no eating. The owner can hit into the bubble from up to 13 blocks.
+   */
   bubble(player) {
     const target = lookedAtOrNearest(player, 20, 10);
     if (!target) {
@@ -310,28 +333,43 @@ const ATTACKS = {
     const center = { ...target.location };
     const trap = { ownerId: player.id, until: system.currentTick + BUBBLE_TICKS };
     bubbles.set(target.id, trap);
+    const ball = spawnFx(dimension, BUBBLE_FX, center);
+    const isPlayer = target.typeId === "minecraft:player";
     playSound(player, "bucket.empty_water", center);
+    const end = () => {
+      removeFx(ball);
+      if (bubbles.get(target.id) === trap) bubbles.delete(target.id);
+    };
     repeat(BUBBLE_TICKS, 1, (tick) => {
-      if (!target.isValid || bubbles.get(target.id) !== trap) return false;
+      if (!target.isValid || bubbles.get(target.id) !== trap) {
+        end();
+        return false;
+      }
+      // Players move on their own client: besides the teleport they get effects that hold them in place.
+      if (isPlayer && tick % 20 === 1) {
+        target.addEffect("slowness", 30, { amplifier: 255, showParticles: false });
+        target.addEffect("mining_fatigue", 30, { amplifier: 4, showParticles: false });
+        target.addEffect("weakness", 30, { amplifier: 4, showParticles: false });
+      }
       try {
-        target.teleport(center, { rotation: target.getRotation(), keepVelocity: false });
+        target.teleport(center, { keepVelocity: false }); // no rotation: the trapped one may still look around
       } catch {
         // Chunk not loaded - keep trying.
       }
+      moveFx(ball, center);
       if (tick % 20 === 0) {
-        target.applyDamage(BUBBLE_DAMAGE, { cause: EntityDamageCause.drowning, damagingEntity: player.isValid ? player : undefined });
+        // Magic: also hurts players with water breathing or a turtle helmet, and creatures that cannot drown.
+        target.applyDamage(BUBBLE_DAMAGE, { cause: EntityDamageCause.magic, damagingEntity: player.isValid ? player : undefined });
         playSound(player, "bubble.pop", center);
       }
-      if (tick % 4 === 0) bubbleParticles(dimension, center, tick);
+      if (tick % 8 === 0) bubbleParticles(dimension, center, tick);
       if (tick >= BUBBLE_TICKS) {
-        bubbles.delete(target.id);
+        end();
         playSound(player, "bubble.pop", center);
       }
       return true;
     });
-    system.runTimeout(() => {
-      if (bubbles.get(target.id) === trap) bubbles.delete(target.id);
-    }, BUBBLE_TICKS + 5);
+    system.runTimeout(end, BUBBLE_TICKS + 5);
     return true;
   },
 
@@ -413,15 +451,16 @@ export function setupAttacks() {
       event.cancel = true;
       return;
     }
-    // Hitting the shield hurts the attacker instead and throws him back.
+    // The owner's normal melee on the bubble is replaced by the bubble hits (no double damage).
+    if (!bubbleHit && attacker && hurt && bubbles.get(hurt.id)?.ownerId === attacker.id
+      && event.damageSource.cause === EntityDamageCause.entityAttack) {
+      event.cancel = true;
+      return;
+    }
+    // Nothing gets through the shield: hits and arrows from outside are blocked.
     const shieldEnd = hurt && shields.get(hurt.id);
     if (shieldEnd && system.currentTick <= shieldEnd && attacker && attacker.id !== hurt.id) {
       event.cancel = true;
-      system.run(() => {
-        if (!attacker.isValid || !hurt.isValid || !isValidTarget(hurt, attacker)) return;
-        attacker.applyDamage(AEGIS_HIT_DAMAGE, { cause: EntityDamageCause.thorns, damagingEntity: hurt });
-        pushAway(hurt.location, attacker, 3, 0.5);
-      });
     }
   });
 
@@ -432,17 +471,30 @@ export function setupAttacks() {
     if (item?.getComponent("minecraft:food") || item?.typeId === "minecraft:potion") event.cancel = true;
   });
 
-  // 10 blocks more reach on the bubble.
-  const lastReachHit = new Map();
+  // The owner hits into the bubble: every swing that points at the trapped target counts,
+  // near or far (up to 13 blocks). Normal melee hits on it are replaced by these hits.
+  const lastBubbleHit = new Map();
   world.afterEvents.playerSwingStart.subscribe(({ player }) => {
     if (bubbles.size === 0) return;
-    if ((lastReachHit.get(player.id) ?? -99) + 10 > system.currentTick) return;
-    const hits = player.getEntitiesFromViewDirection({ maxDistance: BUBBLE_REACH });
+    if ((lastBubbleHit.get(player.id) ?? -99) + BUBBLE_HIT_EVERY > system.currentTick) return;
+    let hits = [];
+    try {
+      hits = player.getEntitiesFromViewDirection({ maxDistance: BUBBLE_REACH });
+    } catch {
+      return;
+    }
     const trapped = hits.map((hit) => hit.entity).find((entity) => bubbles.get(entity.id)?.ownerId === player.id);
-    if (!trapped || distance(trapped.location, player.location) <= 3.5) return; // close hits are normal melee
-    lastReachHit.set(player.id, system.currentTick);
+    if (!trapped) return;
+    lastBubbleHit.set(player.id, system.currentTick);
     system.run(() => {
-      if (trapped.isValid) trapped.applyDamage(BUBBLE_REACH_DAMAGE, { cause: EntityDamageCause.entityAttack, damagingEntity: player });
+      if (!trapped.isValid || !player.isValid) return;
+      bubbleHit = true;
+      try {
+        trapped.applyDamage(BUBBLE_HIT_DAMAGE, { cause: EntityDamageCause.entityAttack, damagingEntity: player });
+      } finally {
+        bubbleHit = false;
+      }
+      playSound(player, "bubble.pop", trapped.location);
     });
   });
 }

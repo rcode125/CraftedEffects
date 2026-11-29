@@ -2,8 +2,8 @@ import { EnchantmentTypes, EquipmentSlot, system, world } from "@minecraft/serve
 import { relicKey } from "./config.js";
 
 // Waterbreathingeffect extras:
-// - while the relic is held in the main hand: boots get Depth Strider III, the helmet Aqua Affinity
-//   (vanilla maximums; higher levels would throw). Removed again when the relic is put away.
+// - while the relic is carried (inventory, hotbar or offhand): boots get Depth Strider III, the helmet
+//   Aqua Affinity (vanilla maximums; higher levels would throw). Removed again when the relic is gone.
 // - sprint-swimming with the relic in the inventory is faster, like dolphin's grace
 //   (Bedrock has no dolphin's grace effect for scripts).
 
@@ -75,15 +75,14 @@ function removeBoosts(player) {
   }
 }
 
-const holding = new Set(); // player ids that currently get the enchantments
+const holding = new Set(); // player ids that currently get the enchantments (relic carried)
 
 export function setupWater() {
   system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
       if (!player) continue;
       try {
-        const held = player.getComponent("minecraft:inventory")?.container?.getItem(player.selectedSlotIndex);
-        if (held?.typeId === RELIC) {
+        if (carriesWaterRelic(player)) {
           holding.add(player.id);
           const equippable = player.getComponent("minecraft:equippable");
           for (const boost of BOOSTS) addBoost(equippable, boost);
@@ -112,7 +111,7 @@ export function setupWater() {
   }, 4);
 
   world.afterEvents.playerLeave.subscribe(({ playerId }) => holding.delete(playerId));
-  // Left the game while holding the relic: clean the armour on the next join.
+  // Left the game with the relic: clean the armour on the next join (it is put back on if still carried).
   world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
     if (!initialSpawn) return;
     system.runTimeout(() => {

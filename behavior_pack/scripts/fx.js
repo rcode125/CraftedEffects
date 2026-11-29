@@ -1,11 +1,12 @@
 import { system, world } from "@minecraft/server";
 
-// Purely visual entities (netherite sword ring, shield dome). The script moves
+// Purely visual entities (netherite sword ring, shield dome, water bubble). The script moves
 // and removes them; leftovers (e.g. after a server restart) are cleaned up.
 
 export const SWORD_FX = "craftedeffects:sword_fx";
 export const SHIELD_DOME = "craftedeffects:shield_dome";
-const FX_TYPES = [SWORD_FX, SHIELD_DOME];
+export const BUBBLE_FX = "craftedeffects:bubble";
+const FX_TYPES = [SWORD_FX, SHIELD_DOME, BUBBLE_FX];
 const DIMENSIONS = ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"];
 
 const alive = new Set(); // entity ids currently used by an attack

@@ -22,7 +22,7 @@ ART_DIR = ROOT / "art" / "items"  # hand-drawn textures (e.g. from the Pixelstat
 NAMESPACE = "craftedeffects"
 ITEM_FORMAT = "1.21.90"
 RECIPE_FORMAT = "1.20.10"
-CONFIG_VERSION = 7  # bump when the relic table changes; old world settings are migrated (levels kept). 6 = cooldown-bar version
+CONFIG_VERSION = 8  # bump when the relic table changes; old world settings are migrated (levels kept). 6 = cooldown-bar version
 
 # Item ids used in recipes -> German name (for EFFEKTE.md)
 ITEM_NAMES = {
@@ -113,9 +113,9 @@ ATTACKS = {
     ),
     "aegis": (
         "Lebensschild",
-        "Stößt Gegner weg und baut 5 Sekunden lang eine Kuppel aus Schilden um dich. Darin bekommst du "
-        "Regeneration III, Sättigung und Sofortheilung. Gegner, die das Schild berühren oder schlagen, nehmen "
-        "Schaden und fliegen zurück; am Ende werden alle Gegner 20 Blöcke weggeschleudert.",
+        "Baut 10 Sekunden lang eine geschlossene Kuppel aus Schilden um dich. Darin bekommst du "
+        "Regeneration III, Sättigung und Sofortheilung. Gegner kommen nicht durch das Schild (sie nehmen dabei "
+        "keinen Schaden), Schläge und Pfeile prallen ab; am Ende werden alle Gegner 20 Blöcke weggeschleudert.",
     ),
     "automace": (
         "Auto-Mace",
@@ -125,9 +125,9 @@ ATTACKS = {
     ),
     "bubble": (
         "Wasserblase",
-        "Eine Wasserblase umhüllt 10 Sekunden lang den Gegner, den du anschaust (sonst den nächsten). Er bekommt "
-        "jede Sekunde Schaden, kann nicht entkommen, nicht schlagen und nicht essen. Auf die Blase hast du "
-        "10 Blöcke mehr Reichweite.",
+        "Eine sichtbare Wasserblase umhüllt 10 Sekunden lang den Gegner (auch Spieler), den du anschaust (sonst den "
+        "nächsten). Er bekommt jede Sekunde 1 Herz Schaden, kann nicht entkommen, nicht schlagen und nicht essen. "
+        "Du kannst in die Blase hineinschlagen (3 Herzen pro Schlag), bis 13 Blöcke weit.",
     ),
 }
 
@@ -162,7 +162,7 @@ RELICS = [
     },
     {
         "key": "strength", "name": "Strengtheffect", "effect": "strength", "max_level": 2,
-        "attack": "ring", "cooldown": 30, "colour": (200, 40, 40),
+        "attack": "ring", "cooldown": 60, "colour": (200, 40, 40),
         "boost": {"type": "effect", "effect": "strength", "amplifier": 2, "duration": 10, "cooldown": 120},
         "pattern": ["AWS", "TBT", "CDC"],
         "ingredients": {
@@ -398,13 +398,13 @@ def fx_behavior(identifier):
     }
 
 
-def fx_client(identifier, texture, geometry):
+def fx_client(identifier, texture, geometry, material="entity_alphatest"):
     return {
         "format_version": "1.10.0",
         "minecraft:client_entity": {
             "description": {
                 "identifier": identifier,
-                "materials": {"default": "entity_alphatest"},
+                "materials": {"default": material},
                 "textures": {"default": texture},
                 "geometry": {"default": geometry},
                 "render_controllers": ["controller.render.default"],
@@ -413,13 +413,14 @@ def fx_client(identifier, texture, geometry):
     }
 
 
-def geometry_file(identifier, width, height, bones):
+def geometry_file(identifier, width, height, bones, bounds=(8, 6)):
     return {
         "format_version": "1.12.0",
         "minecraft:geometry": [{
             "description": {
                 "identifier": identifier, "texture_width": width, "texture_height": height,
-                "visible_bounds_width": 8, "visible_bounds_height": 6, "visible_bounds_offset": [0, 2, 0],
+                "visible_bounds_width": bounds[0], "visible_bounds_height": bounds[1],
+                "visible_bounds_offset": [0, bounds[1] / 2 - 1 if bounds[1] % 2 else bounds[1] // 2 - 1, 0],
             },
             "bones": bones,
         }],
@@ -440,30 +441,92 @@ def sword_geometry():
     }])
 
 
+DOME_RADIUS = 56  # pixels = 3.5 blocks; must match AEGIS_RADIUS in behavior_pack/scripts/attacks.js
+SHIELD_W, SHIELD_H = 12, 22  # one vanilla shield face on the 64x64 shield texture
+
+
 def shield_dome_geometry():
-    """A dome of vanilla shields (shield entity texture, 64x64) around the player."""
-    radius = 40  # pixels = 2.5 blocks
+    """A closed half sphere of vanilla shields, laid in offset rows like bricks (no gaps)."""
+    import math
     bones = [{"name": "root", "pivot": [0, 0, 0]}]
-    rings = [(0, 12), (32, 10), (60, 6)]  # (elevation in degrees, number of shields)
+    row_step = 21  # degrees per row; a 22-pixel shield covers ~22.5 degrees at this radius, so rows overlap
+    elevation = 0
+    row = 0
     index = 0
-    for elevation, count in rings:
+
+    def shield(pitch, yaw):
+        nonlocal index
+        bones.append({
+            "name": f"shield{index}", "parent": "root", "pivot": [0, 12, 0], "rotation": [-pitch, round(yaw, 2), 0],
+            "cubes": [{"origin": [-SHIELD_W / 2, 12 - SHIELD_H / 2, -DOME_RADIUS - 1], "size": [SHIELD_W, SHIELD_H, 1],
+                       "uv": [0, 0]}],
+        })
+        index += 1
+
+    while elevation < 90:  # rows at 0, 21, 42, 63 and 84 degrees
+        lower = max(0, elevation - row_step / 2)  # the widest part of this row decides how many shields it needs
+        circumference = 2 * math.pi * DOME_RADIUS * math.cos(math.radians(lower))
+        count = math.ceil(circumference / (SHIELD_W * 0.92))
+        offset = 180 / count if row % 2 else 0  # every second row shifted by half a shield, like bricks
         for i in range(count):
-            yaw = round(360 * i / count + (15 if elevation else 0), 2)
-            bones.append({
-                "name": f"shield{index}", "parent": "root", "pivot": [0, 12, 0], "rotation": [-elevation, yaw, 0],
-                "cubes": [{"origin": [-6, 1, -radius - 1], "size": [12, 22, 1], "uv": [0, 0]}],
-            })
-            index += 1
-    bones.append({
-        "name": f"shield{index}", "parent": "root", "pivot": [0, 12, 0], "rotation": [-90, 0, 0],
-        "cubes": [{"origin": [-6, 1, -radius - 1], "size": [12, 22, 1], "uv": [0, 0]}],
-    })
-    return geometry_file("geometry.craftedeffects.shield_dome", 64, 64, bones)
+            shield(elevation, 360 * i / count + offset)
+        elevation += row_step
+        row += 1
+    # The cap: two crossed shields lying flat on top.
+    shield(90, 0)
+    shield(90, 90)
+    return geometry_file("geometry.craftedeffects.shield_dome", 64, 64, bones, bounds=(10, 7))
+
+
+BUBBLE_RADIUS = 24  # pixels = 1.5 blocks; a player (1.8 blocks) fits inside
+BUBBLE_TEXTURE = "textures/entity/craftedeffects_bubble"
+
+
+def bubble_geometry():
+    """A see-through ball of small water tiles around the trapped creature (centre 0.9 blocks above the feet)."""
+    import math
+    tile = 8
+    centre = 14
+    bones = [{"name": "root", "pivot": [0, 0, 0]}]
+    index = 0
+
+    def add(pitch, yaw):
+        nonlocal index
+        bones.append({
+            "name": f"tile{index}", "parent": "root", "pivot": [0, centre, 0], "rotation": [-pitch, round(yaw, 2), 0],
+            "cubes": [{"origin": [-tile / 2, centre - tile / 2, -BUBBLE_RADIUS], "size": [tile, tile, 0], "uv": [0, 0]}],
+        })
+        index += 1
+
+    row_step = 18  # a tile covers ~19 degrees at this radius, so the rows overlap a little
+    for row, elevation in enumerate(range(-81, 82, row_step)):
+        widest = max(0, abs(elevation) - row_step / 2)
+        count = math.ceil(2 * math.pi * BUBBLE_RADIUS * math.cos(math.radians(widest)) / (tile * 0.92))
+        offset = 180 / count if row % 2 else 0
+        for i in range(count):
+            add(elevation, 360 * i / count + offset)
+    for pitch in (90, -90):  # top and bottom cap
+        add(pitch, 0)
+        add(pitch, 45)
+    return geometry_file("geometry.craftedeffects.bubble", 16, 16, bones, bounds=(4, 4))
+
+
+def bubble_texture():
+    """Light blue, mostly see-through water with a brighter rim and a small shine."""
+    pixels = [[(70, 150, 255, 90)] * 16 for _ in range(16)]
+    for i in range(16):
+        for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
+            pixels[y][x] = (150, 210, 255, 140)
+    for x, y in ((3, 3), (4, 3), (3, 4)):
+        pixels[y][x] = (235, 250, 255, 200)
+    return png_bytes(pixels)
 
 
 FX_ENTITIES = [
-    ("sword_fx", "textures/items/netherite_sword", "geometry.craftedeffects.sword_fx", sword_geometry),
-    ("shield_dome", "textures/entity/shield", "geometry.craftedeffects.shield_dome", shield_dome_geometry),
+    ("sword_fx", "textures/items/netherite_sword", "geometry.craftedeffects.sword_fx", sword_geometry, "entity_alphatest"),
+    ("shield_dome", "textures/entity/shield", "geometry.craftedeffects.shield_dome", shield_dome_geometry,
+     "entity_alphatest"),
+    ("bubble", BUBBLE_TEXTURE, "geometry.craftedeffects.bubble", bubble_geometry, "entity_alphablend"),
 ]
 
 # Touch players have no crosshair: during the Auto-Mace the script sends this (invisible) title
@@ -545,19 +608,17 @@ def recipe_json(full_id, pattern, ingredients, unlock_item):
 
 
 def stealing_recipe_json(level):
-    """Shapeless: Ominous Bottle of this level (Bedrock data value level-1) + Amethyst Shard."""
+    """Brewing stand: Ominous Bottle of this level (Bedrock data value level-1) + Amethyst Shard as reagent,
+    instead of a water bottle. Not craftable at the crafting table."""
     full_id = f"{NAMESPACE}:{stealing_id(level)}"
     return {
-        "format_version": RECIPE_FORMAT,
-        "minecraft:recipe_shapeless": {
-            "description": {"identifier": f"{full_id}_recipe"},
-            "tags": ["crafting_table"],
-            "ingredients": [
-                {"item": "minecraft:ominous_bottle", "data": level - 1},
-                {"item": "minecraft:amethyst_shard"},
-            ],
-            "unlock": [{"item": "minecraft:ominous_bottle"}],
-            "result": {"item": full_id, "count": 1},
+        "format_version": "1.12",
+        "minecraft:recipe_brewing_container": {
+            "description": {"identifier": f"{full_id}_brewing"},
+            "tags": ["brewing_stand"],
+            "input": f"minecraft:ominous_bottle:{level - 1}",
+            "reagent": "minecraft:amethyst_shard",
+            "output": full_id,
         },
     }
 
@@ -602,10 +663,12 @@ def generate_packs():
         write_json(BP_DIR / "recipes" / f"{item_name}.json", stealing_recipe_json(level))
         lang_lines.append(f"item.{full_id}.name={STEALING['name']} {ROMAN[level - 1]} ({minutes} min)")
 
-    for name, texture, geometry, build_geometry in FX_ENTITIES:
+    (RP_DIR / "textures" / "entity").mkdir(parents=True, exist_ok=True)
+    (RP_DIR / f"{BUBBLE_TEXTURE}.png").write_bytes(bubble_texture())
+    for name, texture, geometry, build_geometry, material in FX_ENTITIES:
         identifier = f"{NAMESPACE}:{name}"
         write_json(BP_DIR / "entities" / f"{name}.json", fx_behavior(identifier))
-        write_json(RP_DIR / "entity" / f"{name}.entity.json", fx_client(identifier, texture, geometry))
+        write_json(RP_DIR / "entity" / f"{name}.entity.json", fx_client(identifier, texture, geometry, material))
         write_json(RP_DIR / "models" / "entity" / f"{name}.geo.json", build_geometry())
     write_json(RP_DIR / "ui" / "hud_screen.json", hud_screen())
 
@@ -686,7 +749,8 @@ def generate_guide():
         "",
         f"- Jeder der {len(RELICS)} Effekte existiert **nur einmal pro Welt**. Wer einen bereits existierenden Effekt noch einmal craftet, bekommt die Zutaten zurück.",
         "- **Jeder Spieler kann nur einen Effekt haben.** Wer schon einen trägt und einen zweiten craftet, bekommt die Zutaten zurück. "
-        "Hebst du einen zweiten Effekt auf, wird **getauscht**: der neue bleibt, dein alter fällt vor dir auf den Boden.",
+        "Einen zweiten Effekt **hebst du nicht automatisch auf**: Du musst deinen eigenen erst fallen lassen, bevor du "
+        "einen neuen aufnehmen kannst (nimmst du ihn aus einer Truhe, wird er wieder abgelegt).",
         "- Liegt dein Effekt **irgendwo im Inventar, in der Hotbar oder in der Zweithand**, hast du dauerhaft seine Dauerwirkung.",
         "- Ein Effekt startet auf **Level 1**. Mit dem **Diadem** steigt er bis zum Maximallevel. Das Level verstärkt die Dauerwirkung.",
         "",
@@ -743,8 +807,9 @@ def generate_guide():
             f"- **Abklingzeit Boost-Up:** {boost['cooldown']} Sekunden",
         ]
         if r["key"] == "water":
-            lines.append("- **Ausrüstung:** Solange du es in der Hand hältst, bekommen deine Stiefel Tiefenläufer III und "
-                         "dein Helm Wasseraffinität (beides verschwindet beim Weglegen wieder). Beim Sprint-Schwimmen bist du "
+            lines.append("- **Ausrüstung:** Solange du es irgendwo im Inventar, in der Hotbar oder Zweithand hast, bekommen deine "
+                         "Stiefel Tiefenläufer III und dein Helm Wasseraffinität (beides verschwindet wieder, sobald du den "
+                         "Effekt nicht mehr hast). Beim Sprint-Schwimmen bist du "
                          "zusätzlich schneller – wie Delfinsgnade.")
         lines += [f"- **Item-ID:** `{NAMESPACE}:{relic_id(r)}`", ""]
         lines += [crafting_grid(r["pattern"], r["ingredients"]), ""]
@@ -769,7 +834,8 @@ def generate_guide():
         "der einen Effekt trägt, wandert sein Effekt **direkt in dein Inventar** (hast du schon einen, wird getauscht) "
         "und das Stealing ist verbraucht. Stirbst du selbst, ist das Stealing weg.",
         "",
-        "**Rezept (formlos, Werkbank):** 1× Unheilvolle Flasche + 1× Amethystscherbe. Je höher die Stufe der "
+        "**Brauen (Braustand, nicht an der Werkbank):** Statt einer Wasserflasche kommt eine **Unheilvolle Flasche** "
+        "in den Braustand, oben eine **Amethystscherbe** als Zutat (Lohenstaub als Brennstoff). Je höher die Stufe der "
         "Unheilvollen Flasche, desto länger hält das Stealing:",
         "",
         "| Stufe der Unheilvollen Flasche | Stealing-Dauer | Item-ID |",

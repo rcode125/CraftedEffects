@@ -5,7 +5,7 @@
 ## So funktionieren Effekte
 
 - Jeder der 7 Effekte existiert **nur einmal pro Welt**. Wer einen bereits existierenden Effekt noch einmal craftet, bekommt die Zutaten zurück.
-- **Jeder Spieler kann nur einen Effekt haben.** Wer schon einen trägt und einen zweiten craftet, bekommt die Zutaten zurück. Hebst du einen zweiten Effekt auf, wird **getauscht**: der neue bleibt, dein alter fällt vor dir auf den Boden.
+- **Jeder Spieler kann nur einen Effekt haben.** Wer schon einen trägt und einen zweiten craftet, bekommt die Zutaten zurück. Einen zweiten Effekt **hebst du nicht automatisch auf**: Du musst deinen eigenen erst fallen lassen, bevor du einen neuen aufnehmen kannst (nimmst du ihn aus einer Truhe, wird er wieder abgelegt).
 - Liegt dein Effekt **irgendwo im Inventar, in der Hotbar oder in der Zweithand**, hast du dauerhaft seine Dauerwirkung.
 - Ein Effekt startet auf **Level 1**. Mit dem **Diadem** steigt er bis zum Maximallevel. Das Level verstärkt die Dauerwirkung.
 
@@ -34,7 +34,7 @@
 | Effekt | Dauerwirkung | Max. Level (= Spezialangriff frei) | Spezialangriff | Abklingzeit | Boost-Up | Abklingzeit Boost |
 |---|---|---|---|---|---|---|
 | Speedeffect | Schnelligkeit | 3 (III) | Dash | 60 s | Schnelligkeit VI für 30 s | 120 s |
-| Strengtheffect | Stärke | 2 (II) | Kraftring | 30 s | Stärke III für 10 s | 120 s |
+| Strengtheffect | Stärke | 2 (II) | Kraftring | 60 s | Stärke III für 10 s | 120 s |
 | Hasteeffect | Eile | 5 (V) | Bollwerk | 60 s | 3×3-Abbau für 20 s | 120 s |
 | Fireresistanceeffect | Feuerresistenz | 2 (II) | Kometenhagel | 120 s | Lavaschwimmer für 20 s | 120 s |
 | Healtheffect | Gesundheitsschub | 5 (V) = 30 Herzen | Lebensschild | 90 s | Gesundheitsschub (60 Herzen) für 20 s | 120 s |
@@ -66,7 +66,7 @@ Zutaten insgesamt: 2× Feuerwerksrakete, 1× Flow-Rüstungsbesatz, 2× Nautiluss
 - **Dauerwirkung:** Stärke (Level 1 bis 2)
 - **Spezialangriff ab Level 2**
 - **Spezialangriff – Kraftring:** Ein Ring aus Netherite-Schwertern fliegt von dir nach außen (bis 10 Blöcke). Jedes getroffene Wesen bekommt 3 Herzen Schaden – auch durch volle Netherite-Rüstung.
-- **Abklingzeit Angriff:** 30 Sekunden
+- **Abklingzeit Angriff:** 60 Sekunden
 - **Boost-Up (Schleichen + Rechtsklick):** Stärke III für 10 s
 - **Abklingzeit Boost-Up:** 120 Sekunden
 - **Item-ID:** `craftedeffects:relic_strength`
@@ -119,7 +119,7 @@ Zutaten insgesamt: 2× Feuerkugel, 2× Lohenrute, 2× Witherskelett-Schädel, 1�
 
 - **Dauerwirkung:** Gesundheitsschub (Level 1 bis 5) – Herzen insgesamt je Level: 10 → 16 → 20 → 26 → 30
 - **Spezialangriff ab Level 5**
-- **Spezialangriff – Lebensschild:** Stößt Gegner weg und baut 5 Sekunden lang eine Kuppel aus Schilden um dich. Darin bekommst du Regeneration III, Sättigung und Sofortheilung. Gegner, die das Schild berühren oder schlagen, nehmen Schaden und fliegen zurück; am Ende werden alle Gegner 20 Blöcke weggeschleudert.
+- **Spezialangriff – Lebensschild:** Baut 10 Sekunden lang eine geschlossene Kuppel aus Schilden um dich. Darin bekommst du Regeneration III, Sättigung und Sofortheilung. Gegner kommen nicht durch das Schild (sie nehmen dabei keinen Schaden), Schläge und Pfeile prallen ab; am Ende werden alle Gegner 20 Blöcke weggeschleudert.
 - **Abklingzeit Angriff:** 90 Sekunden
 - **Boost-Up (Schleichen + Rechtsklick):** Gesundheitsschub (60 Herzen) für 20 s
 - **Abklingzeit Boost-Up:** 120 Sekunden
@@ -155,11 +155,11 @@ Zutaten insgesamt: 2× Windkugel, 2× Echoscherbe, 2× Hasenpfote, 1× Glasflasc
 
 - **Dauerwirkung:** Wasseratmung (Level 1 bis 3)
 - **Spezialangriff ab Level 3**
-- **Spezialangriff – Wasserblase:** Eine Wasserblase umhüllt 10 Sekunden lang den Gegner, den du anschaust (sonst den nächsten). Er bekommt jede Sekunde Schaden, kann nicht entkommen, nicht schlagen und nicht essen. Auf die Blase hast du 10 Blöcke mehr Reichweite.
+- **Spezialangriff – Wasserblase:** Eine sichtbare Wasserblase umhüllt 10 Sekunden lang den Gegner (auch Spieler), den du anschaust (sonst den nächsten). Er bekommt jede Sekunde 1 Herz Schaden, kann nicht entkommen, nicht schlagen und nicht essen. Du kannst in die Blase hineinschlagen (3 Herzen pro Schlag), bis 13 Blöcke weit.
 - **Abklingzeit Angriff:** 60 Sekunden
 - **Boost-Up (Schleichen + Rechtsklick):** Regenmacher für 30 s – Das Wetter wird auf Regen gestellt.
 - **Abklingzeit Boost-Up:** 120 Sekunden
-- **Ausrüstung:** Solange du es in der Hand hältst, bekommen deine Stiefel Tiefenläufer III und dein Helm Wasseraffinität (beides verschwindet beim Weglegen wieder). Beim Sprint-Schwimmen bist du zusätzlich schneller – wie Delfinsgnade.
+- **Ausrüstung:** Solange du es irgendwo im Inventar, in der Hotbar oder Zweithand hast, bekommen deine Stiefel Tiefenläufer III und dein Helm Wasseraffinität (beides verschwindet wieder, sobald du den Effekt nicht mehr hast). Beim Sprint-Schwimmen bist du zusätzlich schneller – wie Delfinsgnade.
 - **Item-ID:** `craftedeffects:relic_water`
 
 | | Links | Mitte | Rechts |
@@ -192,7 +192,7 @@ Zutaten insgesamt: 4× Goldbarren, 4× Spielerkopf, 1× Enderauge
 
 Eine Flasche zum **Trinken**. Danach hast du eine Zeit lang Stealing: Tötest du in dieser Zeit einen Spieler, der einen Effekt trägt, wandert sein Effekt **direkt in dein Inventar** (hast du schon einen, wird getauscht) und das Stealing ist verbraucht. Stirbst du selbst, ist das Stealing weg.
 
-**Rezept (formlos, Werkbank):** 1× Unheilvolle Flasche + 1× Amethystscherbe. Je höher die Stufe der Unheilvollen Flasche, desto länger hält das Stealing:
+**Brauen (Braustand, nicht an der Werkbank):** Statt einer Wasserflasche kommt eine **Unheilvolle Flasche** in den Braustand, oben eine **Amethystscherbe** als Zutat (Lohenstaub als Brennstoff). Je höher die Stufe der Unheilvollen Flasche, desto länger hält das Stealing:
 
 | Stufe der Unheilvollen Flasche | Stealing-Dauer | Item-ID |
 |---|---|---|
@@ -249,6 +249,6 @@ Nur Operatoren (auf Realms: Spieler mit Operator-Rechten) können diese Befehle 
 | `ring` | Kraftring | Ein Ring aus Netherite-Schwertern fliegt von dir nach außen (bis 10 Blöcke). Jedes getroffene Wesen bekommt 3 Herzen Schaden – auch durch volle Netherite-Rüstung. |
 | `fortress` | Bollwerk | 3 Sekunden Resistenz V (unverwundbar) und Langsamkeit. Eine Explosion so stark wie ein Endkristall (ohne Feuer) schleudert Gegner weg und zerstört Blöcke – sogar Obsidian und Bedrock. Du selbst bekommst keinen Schaden. |
 | `comets` | Kometenhagel | 8 Kometen erscheinen im Ring 10 Blöcke über dir und stürzen herab. Beim Aufprall gibt es eine große Explosion und fließende Lava. Du selbst bekommst keinen Schaden. |
-| `aegis` | Lebensschild | Stößt Gegner weg und baut 5 Sekunden lang eine Kuppel aus Schilden um dich. Darin bekommst du Regeneration III, Sättigung und Sofortheilung. Gegner, die das Schild berühren oder schlagen, nehmen Schaden und fliegen zurück; am Ende werden alle Gegner 20 Blöcke weggeschleudert. |
+| `aegis` | Lebensschild | Baut 10 Sekunden lang eine geschlossene Kuppel aus Schilden um dich. Darin bekommst du Regeneration III, Sättigung und Sofortheilung. Gegner kommen nicht durch das Schild (sie nehmen dabei keinen Schaden), Schläge und Pfeile prallen ab; am Ende werden alle Gegner 20 Blöcke weggeschleudert. |
 | `automace` | Auto-Mace | Schleudert dich 30 Blöcke hoch, dann 5 Sekunden sanfter Fall (am Handy/Tablet mit Fadenkreuz). Schaust du auf einen Gegner, wirst du genau auf ihn gedasht. Mit Mace in der Hotbar gibt es Smash-Schaden nach Fallhöhe, ohne Mace normalen Dash-Schaden. Währenddessen kannst du nicht normal zuschlagen. Kein Fallschaden. |
-| `bubble` | Wasserblase | Eine Wasserblase umhüllt 10 Sekunden lang den Gegner, den du anschaust (sonst den nächsten). Er bekommt jede Sekunde Schaden, kann nicht entkommen, nicht schlagen und nicht essen. Auf die Blase hast du 10 Blöcke mehr Reichweite. |
+| `bubble` | Wasserblase | Eine sichtbare Wasserblase umhüllt 10 Sekunden lang den Gegner (auch Spieler), den du anschaust (sonst den nächsten). Er bekommt jede Sekunde 1 Herz Schaden, kann nicht entkommen, nicht schlagen und nicht essen. Du kannst in die Blase hineinschlagen (3 Herzen pro Schlag), bis 13 Blöcke weit. |

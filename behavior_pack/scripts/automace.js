@@ -7,6 +7,8 @@ import { distance, lookedAtTarget, normalize } from "./targets.js";
 //   rise  -> launched straight up (~30 blocks)
 //   float -> 5 s slow falling at the top, waiting for the player to look at a target
 //   dive  -> dashing towards the target; on contact a mace smash is dealt
+// The smash works the same with or without a mace (a mace in the hotbar is only taken into the hand).
+// The script never turns the player's camera: no teleport with a rotation or facing location.
 const LAUNCH_STRENGTH = 2.55; // vertical knockback; measured in GameTests: 2.1 -> 21.8 blocks, 2.6 -> 31.3 blocks
 const SLOW_FALLING_TICKS = 100; // 5 seconds to pick a target
 const LOOK_RANGE = 40;
@@ -15,7 +17,6 @@ const HIT_RANGE = 3.2;
 const LANDING_SMASH_RANGE = 5; // landing right next to the target still counts, like a real mace smash
 const MAX_TICKS = 400;
 const MACE_ID = "minecraft:mace";
-const DASH_HIT_DAMAGE = 8; // without a mace: a plain dash hit (4 hearts)
 const SNAP_RANGE = 5; // close to the target the dive locks on so it never misses
 
 const states = new Map(); // player id -> state
@@ -172,23 +173,15 @@ function tick(player, state) {
       const toPlayer = normalize({ x: player.location.x - target.location.x, y: 0, z: player.location.z - target.location.z });
       player.teleport(
         { x: target.location.x + toPlayer.x * 1.2, y: target.location.y + 0.2, z: target.location.z + toPlayer.z * 1.2 },
-        { keepVelocity: false, facingLocation: target.getHeadLocation() },
+        { keepVelocity: false, rotation: player.getRotation() }, // keep the view exactly as it is
       );
       gap = HIT_RANGE;
     }
     const arrived = gap <= HIT_RANGE + speed; // reached now or within the next tick
     const landedNextToTarget = player.isOnGround && state.ticks > 10 && gap <= LANDING_SMASH_RANGE;
     if (arrived || landedNextToTarget) {
-      const maceHeld = state.hasMace && maceHotbarSlot(player) === player.selectedSlotIndex;
-      if (maceHeld) {
-        smash(player, state);
-      } else {
-        hit(target, DASH_HIT_DAMAGE, EntityDamageCause.entityAttack, player);
-        const away = normalize({ x: target.location.x - player.location.x, y: 0, z: target.location.z - player.location.z });
-        target.applyKnockback({ x: away.x * 1.0, z: away.z * 1.0 }, 0.4);
-        playSound(player, "random.explode");
-      }
-      return finish(player, maceHeld ? `Treffer (${gap.toFixed(1)} Blöcke)` : "Dash-Treffer ohne Mace");
+      smash(player, state);
+      return finish(player, `Treffer (${gap.toFixed(1)} Blöcke, ${state.hasMace ? "mit" : "ohne"} Mace)`);
     }
     if (player.isOnGround && state.ticks > 10) {
       return finish(player, `gelandet, ${gap.toFixed(1)} Blöcke vom Ziel`);

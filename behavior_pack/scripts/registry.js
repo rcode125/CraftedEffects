@@ -8,7 +8,8 @@ import { endStealing, hasStealing } from "./stealing.js";
 // stores the serial of the one valid copy.
 //
 // Rules (5.0):
-// - every player carries at most one relic; picking up a second one swaps them
+// - every player carries at most one relic; a second one is not picked up - the player has to
+//   drop his own first (taken from a chest: it is put down again). Only Stealing swaps them.
 // - relics cannot burn or explode; only the void destroys them
 // - a relic that is not in a player's inventory for 5 minutes decays
 //   (ground, chests, ender chests, barrels, shulkers ...); offline players keep theirs
@@ -30,6 +31,8 @@ const carried = new Map(); // player id -> relic key carried at the last scan
 const seenThisRound = new Set(); // relic keys found in an online inventory since the last decay check
 const expectedRemovals = new Set(); // item entity ids we remove ourselves (no respawn)
 const swapDrops = new Map(); // item entity id -> { playerId, until }
+const stolen = new Map(); // player id -> relic key just received by Stealing (wins the one-relic check once)
+const pickupHints = new Map(); // player id -> tick of the last "drop yours first" hint
 
 function load() {
   if (registry) return registry;
@@ -218,17 +221,25 @@ export function scanPlayer(player) {
   }
 
   if (valid.length > 1) {
-    // Swap: the relic that was just picked up stays, the one carried before is dropped.
+    // One relic per player: the one carried before stays, a newly taken one is put down again
+    // (e.g. out of a chest). Only a relic won by Stealing replaces the old one.
     const previous = carried.get(player.id);
-    const keep = valid.find((entry) => entry.key !== previous) ?? valid[0];
+    const won = stolen.get(player.id);
+    const keep = valid.find((entry) => entry.key === won) ?? valid.find((entry) => entry.key === previous) ?? valid[0];
     for (const entry of valid) {
       if (entry === keep) continue;
       dropForSwap(player, entry.slot);
-      player.onScreenDisplay.setActionBar(`§e${relicConfig(entry.key).name} wurde abgelegt – du kannst nur einen Effekt haben.`);
+      player.onScreenDisplay.setActionBar(
+        entry.key === previous
+          ? `§e${relicConfig(entry.key).name} wurde abgelegt – du kannst nur einen Effekt haben.`
+          : `§eDu hast schon einen Effekt. Lass erst deinen eigenen fallen, bevor du ${relicConfig(entry.key).name} nimmst.`,
+      );
     }
     valid.length = 0;
     valid.push(keep);
   }
+  // The stolen relic arrived (it may also lie on the ground when the inventory was full).
+  if (valid.some((entry) => entry.key === stolen.get(player.id))) stolen.delete(player.id);
 
   const current = valid[0]?.key;
   if (current) {
@@ -359,6 +370,24 @@ function watchDroppedRelics() {
     const block = swapDrops.get(item.id);
     if (block && block.playerId === entity?.id && system.currentTick < block.until) {
       event.cancel = true;
+      return;
+    }
+    // A player who already has a relic does not pick up another one: drop your own first.
+    const key = relicKey(item.getComponent("minecraft:item")?.itemStack?.typeId);
+    const own = entity && carried.get(entity.id);
+    if (key && own && own !== key && stolen.get(entity.id) !== key) {
+      event.cancel = true;
+      const player = entity;
+      if ((pickupHints.get(player.id) ?? -999) + 60 <= system.currentTick) {
+        pickupHints.set(player.id, system.currentTick);
+        system.run(() => {
+          if (player.isValid) {
+            player.onScreenDisplay.setActionBar(
+              `§eDu hast schon ${relicConfig(own).name}. Lass ihn erst fallen, um einen anderen Effekt aufzuheben.`,
+            );
+          }
+        });
+      }
       return;
     }
     pickedUp.add(item.id);
@@ -515,6 +544,7 @@ function onPlayerDeath(dead, damageSource) {
       entry.stashed = false;
       Object.assign(entry, { holder: killer.name, holderId: killer.id });
       save();
+      stolen.set(killer.id, key); // the stolen relic replaces the killer's own one
       giveOrDrop(killer, rebuildRelicItem(key, serial));
       consumeStealing(killer);
       killer.onScreenDisplay.setActionBar(`§5Stealing: §d${relicName}§5 von ${dead.name} gestohlen!`);

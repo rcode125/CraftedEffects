@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "craftedeffects:bubble",
+      "materials": {
+        "default": "entity_alphablend"
+      },
+      "textures": {
+        "default": "textures/entity/craftedeffects_bubble"
+      },
+      "geometry": {
+        "default": "geometry.craftedeffects.bubble"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

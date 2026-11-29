@@ -1,29 +1,14 @@
 {
-  "format_version": "1.20.10",
-  "minecraft:recipe_shapeless": {
+  "format_version": "1.12",
+  "minecraft:recipe_brewing_container": {
     "description": {
-      "identifier": "craftedeffects:stealing_3_recipe"
+      "identifier": "craftedeffects:stealing_3_brewing"
     },
     "tags": [
-      "crafting_table"
+      "brewing_stand"
     ],
-    "ingredients": [
-      {
-        "item": "minecraft:ominous_bottle",
-        "data": 2
-      },
-      {
-        "item": "minecraft:amethyst_shard"
-      }
-    ],
-    "unlock": [
-      {
-        "item": "minecraft:ominous_bottle"
-      }
-    ],
-    "result": {
-      "item": "craftedeffects:stealing_3",
-      "count": 1
-    }
+    "input": "minecraft:ominous_bottle:2",
+    "reagent": "minecraft:amethyst_shard",
+    "output": "craftedeffects:stealing_3"
   }
 }

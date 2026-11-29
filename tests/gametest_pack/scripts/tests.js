@@ -15,6 +15,7 @@ const NAMES = {
   fire: "Effekt Fire",
   health: "Effekt Heal",
   jump: "Effekt Jump",
+  water: "Effekt Water",
 };
 const DIADEM = "craftedeffects:diadem";
 // In GameTest coordinates the arena floor (structure layer 0) is at y = 1; creatures stand on y = 2.
@@ -184,10 +185,10 @@ test("strength_ring_damage_and_diadem_levels", 400, async (gameTest) => {
   await waitFor(gameTest, 40, "Kraftring hat das Schwein nicht getroffen", () => !pig.isValid || health(pig) < pigBefore);
   gameTest.assert(!pig.isValid || pigBefore - health(pig) >= 5.9, `Kraftring machte ${pigBefore - health(pig)} statt 6 Schaden`);
 
-  // The cooldown is visible on the item (like on a wind charge): 30 s are running.
+  // The cooldown is visible on the item (like on a wind charge): 60 s are running.
   const sweep = player.getItemCooldown(COOLDOWN);
   console.warn(`[CE-TEST] Abklingzeit auf dem Item: ${sweep} Ticks`);
-  gameTest.assert(sweep > 500 && sweep <= 600, `Abklingzeit auf dem Item ist ${sweep} statt ~600 Ticks`);
+  gameTest.assert(sweep > 1100 && sweep <= 1200, `Abklingzeit auf dem Item ist ${sweep} statt ~1200 Ticks`);
   gameTest.succeed();
 });
 
@@ -241,6 +242,21 @@ test("fire_lore_comets_lava_and_admin_command", 500, async (gameTest) => {
   }
   gameTest.assert(lava, "Kometen haben keine Lava hinterlassen");
   await gameTest.idle(40);
+  // The lava must flow (still lava would stay one block per comet).
+  let lavaBlocks = 0;
+  let flowing = 0;
+  for (let x = -2; x < 15; x++) {
+    for (let z = -2; z < 15; z++) {
+      for (let y = FLOOR - 3; y < FLOOR + 5; y++) {
+        const block = gameTest.getBlock({ x, y, z });
+        if (block?.typeId !== "minecraft:lava" && block?.typeId !== "minecraft:flowing_lava") continue;
+        lavaBlocks++;
+        if (block.permutation.getState("liquid_depth") > 0) flowing++;
+      }
+    }
+  }
+  console.warn(`[CE-TEST] Kometen-Lava: ${lavaBlocks} Blöcke, davon ${flowing} fließend`);
+  gameTest.assert(flowing > 0, `Kometen-Lava fließt nicht (${lavaBlocks} Lavablöcke, keiner fließend)`);
   gameTest.assert(health(player) >= 20, `Spieler hat durch eigene Kometen Schaden genommen (${health(player)} HP)`);
 
   // Admin command changes the permanent effect.
@@ -252,7 +268,7 @@ test("fire_lore_comets_lava_and_admin_command", 500, async (gameTest) => {
 
 // ---------------------------------------------------------------- health
 
-test("health_shield_and_level_reset_after_loss", 600, async (gameTest) => {
+test("health_shield_and_level_reset_after_loss", 900, async (gameTest) => {
   await freshRelic(gameTest, "health");
   const player = spawnPlayer(gameTest, 5, 5, "ce_health");
   const pig = gameTest.spawnWithoutBehaviors("minecraft:pig", { x: 7, y: FLOOR + 1, z: 5 });
@@ -261,11 +277,31 @@ test("health_shield_and_level_reset_after_loss", 600, async (gameTest) => {
   await gameTest.idle(30);
   player.getComponent("minecraft:health").setCurrentValue(10); // direct, no damage immunity involved
   const hurt = health(player);
-  const pigStart = flatDistance(pig.location, player.location);
+  const pigBefore = health(pig);
   player.useItemInSlot(0);
-  await gameTest.idle(40);
-  gameTest.assert(flatDistance(pig.location, player.location) > pigStart + 1, "Schwein wurde nicht weggestoßen");
+  await gameTest.idle(5);
+  // The pig stood inside the dome: it is set just outside the wall, not thrown away, and not hurt.
+  const pigAfter = flatDistance(pig.location, player.location);
+  console.warn(`[CE-TEST] Schwein nach Schildstart: ${pigAfter.toFixed(1)} Blöcke entfernt`);
+  gameTest.assert(pigAfter >= 3.5 && pigAfter < 6, `Schwein steht ${pigAfter.toFixed(1)} Blöcke entfernt statt direkt vor der Wand`);
+  // It cannot get back in.
+  for (let tick = 0; tick < 30; tick++) {
+    try {
+      pig.teleport({ x: player.location.x + 1.5, y: pig.location.y, z: player.location.z }); // tries to get in
+    } catch {
+      // ignore
+    }
+    await gameTest.idle(1);
+  }
+  const pigInside = flatDistance(pig.location, player.location);
+  gameTest.assert(pigInside >= 3.5, `Schwein ist durch das Schild gekommen (${pigInside.toFixed(1)} Blöcke)`);
+  gameTest.assert(health(pig) === pigBefore, `Schwein hat am Schild Schaden genommen (${pigBefore} -> ${health(pig)})`);
   gameTest.assert(health(player) > hurt, `Lebensschild hat nicht geheilt (${hurt} -> ${health(player)} HP)`);
+  // Still there after 8 s (it lasts 10 s).
+  await gameTest.idle(125);
+  const domes = gameTest.getDimension().getEntities({ type: "craftedeffects:shield_dome", location: player.location, maxDistance: 3 });
+  gameTest.assert(domes.length === 1, "Schildkuppel ist nach 8 s schon weg");
+  await gameTest.idle(60);
 
   // Raise the level, lose the relic in lava, craft it again: back to level 1.
   command(gameTest, "ce:level health 3");
@@ -287,30 +323,100 @@ test("health_shield_and_level_reset_after_loss", 600, async (gameTest) => {
 
 test("jump_automace_30_blocks_and_smash", 500, async (gameTest) => {
   await freshRelic(gameTest, "jump");
-  const player = spawnPlayer(gameTest, 2, 2, "ce_mace");
-  inventory(player).setItem(4, new ItemStack("minecraft:mace", 1));
+  const player = spawnPlayer(gameTest, 2, 2, "ce_mace"); // no mace: the Auto-Mace must work without one
   const target = gameTest.spawnWithoutBehaviors("minecraft:iron_golem", { x: 9, y: FLOOR + 1, z: 9 });
   const before = health(target);
   await craft(gameTest, player, "jump");
   await maxLevel(gameTest, player, "jump", 4);
 
+  player.setRotation({ x: 20, y: 0 });
+  await gameTest.idle(2);
+  const pitchBefore = player.getRotation().x;
   const startY = player.location.y;
   let apex = startY;
+  let pitchMoved = 0;
   player.useItemInSlot(0);
   for (let tick = 0; tick < 70; tick++) {
     apex = Math.max(apex, player.location.y);
+    pitchMoved = Math.max(pitchMoved, Math.abs(player.getRotation().x - pitchBefore));
     await gameTest.idle(1);
   }
+  gameTest.assert(pitchMoved < 1, `Die Kamera wurde beim Start um ${pitchMoved.toFixed(1)}° gedreht`);
   console.warn(`[CE-TEST] Auto-Mace Flughöhe: ${(apex - startY).toFixed(1)} Blöcke`);
   gameTest.assert(apex - startY >= 25 && apex - startY <= 36, `Auto-Mace flog ${(apex - startY).toFixed(1)} statt ~30 Blöcke hoch`);
 
   player.lookAtEntity(target, LookDuration.Continuous);
   for (let tick = 0; tick < 200 && health(target) >= before; tick++) await gameTest.idle(1);
   gameTest.assert(health(target) < before, "Auto-Mace hat das Ziel nicht getroffen");
-  gameTest.assert(player.selectedSlotIndex === 4, "Es wurde nicht zur Mace gewechselt");
-  console.warn(`[CE-TEST] Auto-Mace Schaden: ${(before - health(target)).toFixed(1)}`);
+  const dealt = before - health(target);
+  console.warn(`[CE-TEST] Auto-Mace Schaden ohne Mace: ${dealt.toFixed(1)}`);
+  gameTest.assert(dealt >= 20, `Auto-Mace ohne Mace machte nur ${dealt.toFixed(1)} Schaden (Smash erwartet)`);
   await gameTest.idle(40);
   gameTest.assert(health(player) >= 20, "Spieler hat Fallschaden genommen");
+  gameTest.succeed();
+});
+
+// ---------------------------------------------------------------- water
+
+test("water_depth_strider_carried_and_bubble_on_player", 600, async (gameTest) => {
+  await freshRelic(gameTest, "water");
+  const owner = spawnPlayer(gameTest, 3, 3, "ce_water");
+  const victim = spawnPlayer(gameTest, 3, 7, "ce_victim");
+  const equippable = owner.getComponent("minecraft:equippable");
+  equippable.setEquipment(EquipmentSlot.Feet, new ItemStack("minecraft:diamond_boots", 1));
+  await craft(gameTest, owner, "water", 20); // main inventory, not in the hand
+  const depthStrider = () =>
+    equippable.getEquipment(EquipmentSlot.Feet)?.getComponent("minecraft:enchantable")?.getEnchantment("depth_strider")?.level ?? 0;
+  await waitFor(gameTest, 60, "Tiefenläufer fehlt, obwohl der Effekt im Inventar liegt", () => depthStrider() === 3);
+
+  const relic = inventory(owner).getItem(20);
+  inventory(owner).setItem(20, undefined);
+  owner.setItem(relic, 0, true);
+  await maxLevel(gameTest, owner, "water", 3);
+  owner.lookAtEntity(victim, LookDuration.Continuous);
+  await gameTest.idle(5);
+  const start = { ...victim.location };
+  const before = health(victim);
+  owner.useItemInSlot(0);
+  await gameTest.idle(5);
+  const balls = gameTest.getDimension().getEntities({ type: "craftedeffects:bubble", location: victim.location, maxDistance: 2 });
+  gameTest.assert(balls.length === 1, "Keine sichtbare Wasserblase um den Spieler");
+  for (let tick = 0; tick < 40; tick++) {
+    victim.moveRelative(0, 1); // tries to walk away
+    await gameTest.idle(1);
+  }
+  victim.stopMoving();
+  const moved = flatDistance(victim.location, start);
+  gameTest.assert(moved < 1, `Gefangener Spieler ist ${moved.toFixed(1)} Blöcke entkommen`);
+  gameTest.assert(health(victim) < before, "Wasserblase macht dem Spieler keinen Schaden");
+
+  // The owner hits into the bubble.
+  await gameTest.idle(12); // out of the damage immunity of the last bubble tick
+  const beforeHit = health(victim);
+  owner.attackEntity(victim);
+  await gameTest.idle(3);
+  console.warn(`[CE-TEST] Schlag in die Blase: ${beforeHit} -> ${health(victim)}`);
+  gameTest.assert(health(victim) <= beforeHit - 4, `Schlag in die Blase kam nicht an (${beforeHit} -> ${health(victim)})`);
+
+  // Without the relic the enchantment goes away again.
+  inventory(owner).setItem(0, undefined);
+  await waitFor(gameTest, 60, "Tiefenläufer blieb nach dem Ablegen", () => depthStrider() === 0);
+  gameTest.succeed();
+});
+
+// ---------------------------------------------------------------- stealing
+
+test("stealing_is_brewed_from_an_ominous_bottle", 600, async (gameTest) => {
+  const spot = { x: 11, y: FLOOR + 1, z: 11 };
+  gameTest.setBlockType("minecraft:brewing_stand", spot);
+  await gameTest.idle(2);
+  const container = gameTest.getBlock(spot).getComponent("minecraft:inventory").container;
+  container.setItem(0, new ItemStack("minecraft:amethyst_shard", 1));
+  container.setItem(1, new ItemStack("minecraft:ominous_bottle", 1));
+  container.setItem(4, new ItemStack("minecraft:blaze_powder", 1));
+  await waitFor(gameTest, 500, `Braustand hat keine Stealing-Flasche gebraut (Slot 1: ${container.getItem(1)?.typeId})`, () =>
+    container.getItem(1)?.typeId === "craftedeffects:stealing_1",
+  );
   gameTest.succeed();
 });
 

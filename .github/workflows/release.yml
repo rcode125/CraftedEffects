@@ -55,7 +55,7 @@ jobs:
           **Download:** \`$FILE\` unten unter *Assets* anklicken und mit Minecraft öffnen.
           Das ist die einzige Add-on-Datei dieses Releases (die „Source code“-Archive brauchst du nicht).
 
-          Für Minecraft Bedrock 26.3 – normale Welten und Realms. Alle Rezepte, Effekte und Befehle: [RELIKTE.md](https://github.com/${{ github.repository }}/blob/$TAG/RELIKTE.md)
+          Für Minecraft Bedrock 26.3 – normale Welten und Realms. Alle Rezepte, Effekte und Befehle: [EFFEKTE.md](https://github.com/${{ github.repository }}/blob/$TAG/EFFEKTE.md)
 
           Gebaut aus $SHA; alle GameTests auf Bedrock Dedicated Server bestanden.
           NOTES
