@@ -8,7 +8,7 @@ Add-on für Minecraft **Bedrock Edition 26.3**, für **normale Welten und Realms
 - **Boost-Up** per Schleichen + Rechtsklick ab Level 1
 - Effekte **verbrennen und explodieren nicht**; nur das Void oder 5 Minuten außerhalb eines Inventars zerstören sie
 - **Diadem**: hebt deinen Effekt um 1 Level bis zum Maximum
-- **Stealing-Flasche** (im Braustand: Unheilvolle Flasche + Amethystscherbe): 2–6 Minuten lang stiehlst du beim Kill den Effekt des Gegners
+- **Stealing-Flasche** (im Braustand: Unheilvolle Flasche + Amethystscherbe): 4 Minuten lang stiehlst du beim Kill den Effekt des Gegners
 - **Admin-Befehle** (`/ce:…`), um jeden Effekt im Spiel umzukonfigurieren
 
 ## ⬇️ Download (ohne GitHub-Konto)
@@ -65,7 +65,7 @@ Diadem in die Hand, **Rechtsklick** → dein Effekt (irgendwo im Inventar, in de
 - Effekte **verbrennen und explodieren nicht** – aus Lava, Feuer, Kaktus oder Explosionen tauchen sie auf sicherem Boden wieder auf. Nur das **Void** zerstört sie sofort.
 - Liegt ein Effekt **5 Minuten außerhalb eines Spieler-Inventars** (Boden, Truhe, Endertruhe, Fass, Shulkerkiste …), verfällt er und kann neu gecraftet werden. Wer offline ist, behält seinen Effekt.
 - Beim **Tod** behältst du deinen Effekt. Nur wer dich mit aktivem **Stealing** tötet, bekommt ihn (das Stealing ist danach verbraucht).
-- **Stealing-Flasche:** im **Braustand** brauen – Unheilvolle Flasche statt Wasserflasche, Amethystscherbe als Zutat –, dann trinken. Die Stufe der Unheilvollen Flasche bestimmt die Dauer: I = 2 min, II = 3 min, III = 4 min, IV = 5 min, V = 6 min. Stirbst du, ist das Stealing weg.
+- **Stealing-Flasche:** im **Braustand** brauen – Unheilvolle Flasche statt Wasserflasche, Amethystscherbe als Zutat –, dann trinken. Das Stealing hält 4 Minuten (die Stufe der Unheilvollen Flasche ist egal). Stirbst du, ist das Stealing weg.
 
 ## Chat-Meldungen
 
@@ -88,7 +88,7 @@ Im Chat steht nur noch, wenn ein Effekt **erschaffen** oder **zerstört/freigege
 - [ ] Effekt in Lava werfen → taucht daneben wieder auf; ins Void werfen → Chat meldet die Zerstörung
 - [ ] Effekt 5 Minuten in eine Truhe legen → verfällt
 - [ ] Sterben → Effekt kommt nach dem Respawn zurück; Stealing-Flasche getrunken und dann getötet → Effekt beim Mörder
-- [ ] Braustand: Unheilvolle Flasche (Stufe I–V) + Amethystscherbe → passende Stealing-Flasche (2–6 min)
+- [ ] Braustand: Unheilvolle Flasche + Amethystscherbe → Stealing-Flasche (4 min)
 - [ ] Abklingzeit von Angriff/Boost abgelaufen → Meldung im Chat; Angriff selbst → nichts im Chat
 - [ ] Alle Angriffe testen; Auto-Mace mit und ohne Mace in der Hotbar, am Tablet mit Fadenkreuz
 - [ ] Diadem: Effekt im Inventar steigt um 1 Level, am Maximum wird nichts verbraucht

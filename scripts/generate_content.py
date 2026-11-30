@@ -229,9 +229,10 @@ RELICS = [
     },
 ]
 
-# Stealing bottle: Ominous Bottle + Amethyst Shard. Drinking it lets you steal the effect of the next
-# player you kill. The level of the Ominous Bottle (I-V) decides how long the Stealing lasts.
-STEALING = {"name": "Stealing", "minutes": [2, 3, 4, 5, 6], "drink_seconds": 1.6}
+# Stealing bottle: brewed from an Ominous Bottle + Amethyst Shard. Drinking it lets you steal the effect of
+# the next player you kill. The brewing stand cannot tell the Ominous Bottle levels apart, so there is one
+# bottle with one duration.
+STEALING = {"name": "Stealing", "minutes": [4], "drink_seconds": 1.6}
 ROMAN = ["I", "II", "III", "IV", "V"]
 
 
@@ -608,15 +609,14 @@ def recipe_json(full_id, pattern, ingredients, unlock_item):
 
 
 def stealing_recipe_json(level):
-    """Brewing stand: Ominous Bottle of this level (Bedrock data value level-1) + Amethyst Shard as reagent,
-    instead of a water bottle. Not craftable at the crafting table."""
+    """Brewing stand: Ominous Bottle (any level) + Amethyst Shard as reagent, instead of a water bottle."""
     full_id = f"{NAMESPACE}:{stealing_id(level)}"
     return {
         "format_version": "1.12",
         "minecraft:recipe_brewing_container": {
             "description": {"identifier": f"{full_id}_brewing"},
             "tags": ["brewing_stand"],
-            "input": f"minecraft:ominous_bottle:{level - 1}",
+            "input": "minecraft:ominous_bottle",
             "reagent": "minecraft:amethyst_shard",
             "output": full_id,
         },
@@ -661,7 +661,7 @@ def generate_packs():
         full_id = f"{NAMESPACE}:{item_name}"
         write_json(BP_DIR / "items" / f"{item_name}.json", item_json(full_id, stealing_key, "stealing", 16, True))
         write_json(BP_DIR / "recipes" / f"{item_name}.json", stealing_recipe_json(level))
-        lang_lines.append(f"item.{full_id}.name={STEALING['name']} {ROMAN[level - 1]} ({minutes} min)")
+        lang_lines.append(f"item.{full_id}.name={STEALING['name']} ({minutes} min)")
 
     (RP_DIR / "textures" / "entity").mkdir(parents=True, exist_ok=True)
     (RP_DIR / f"{BUBBLE_TEXTURE}.png").write_bytes(bubble_texture())
@@ -835,14 +835,12 @@ def generate_guide():
         "und das Stealing ist verbraucht. Stirbst du selbst, ist das Stealing weg.",
         "",
         "**Brauen (Braustand, nicht an der Werkbank):** Statt einer Wasserflasche kommt eine **Unheilvolle Flasche** "
-        "in den Braustand, oben eine **Amethystscherbe** als Zutat (Lohenstaub als Brennstoff). Je höher die Stufe der "
-        "Unheilvollen Flasche, desto länger hält das Stealing:",
+        f"in den Braustand, oben eine **Amethystscherbe** als Zutat (Lohenstaub als Brennstoff). Die Stufe der "
+        f"Unheilvollen Flasche ist egal – das Stealing hält immer **{STEALING['minutes'][0]} Minuten**.",
         "",
-        "| Stufe der Unheilvollen Flasche | Stealing-Dauer | Item-ID |",
-        "|---|---|---|",
+        f"Item-ID: `{NAMESPACE}:{stealing_id(1)}`",
+        "",
     ]
-    lines += [f"| {ROMAN[level - 1]} | {minutes} min | `{NAMESPACE}:{stealing_id(level)}` |"
-              for level, minutes in enumerate(STEALING["minutes"], start=1)]
     lines += [
         "",
         "## Admin-Befehle",
@@ -862,7 +860,7 @@ def generate_guide():
         "| `/ce:enable <effekt> <true\\|false>` | Schaltet einen Effekt ganz an oder aus (aus = nicht craftbar, keine Wirkung). |",
         "| `/ce:free <effekt>` | Gibt einen Effekt frei, damit er neu gecraftet werden kann. Die alte Kopie wird ungültig. |",
         "| `/ce:give <effekt> [spieler]` | Gibt einen Effekt direkt (nur wenn er gerade frei ist). |",
-        "| `/ce:stealing [stufe] [spieler]` | Gibt eine Stealing-Flasche (Stufe 1–5, Standard 1). |",
+        "| `/ce:stealing [spieler]` | Gibt eine Stealing-Flasche. |",
         "| `/ce:pvp <true\\|false>` | Schaltet Schaden der Effekt-Angriffe gegen Spieler an oder aus. |",
         "| `/ce:reset` | Stellt alle Einstellungen auf die Standardbelegung zurück. |",
         "",

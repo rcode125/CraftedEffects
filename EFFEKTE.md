@@ -192,15 +192,10 @@ Zutaten insgesamt: 4× Goldbarren, 4× Spielerkopf, 1× Enderauge
 
 Eine Flasche zum **Trinken**. Danach hast du eine Zeit lang Stealing: Tötest du in dieser Zeit einen Spieler, der einen Effekt trägt, wandert sein Effekt **direkt in dein Inventar** (hast du schon einen, wird getauscht) und das Stealing ist verbraucht. Stirbst du selbst, ist das Stealing weg.
 
-**Brauen (Braustand, nicht an der Werkbank):** Statt einer Wasserflasche kommt eine **Unheilvolle Flasche** in den Braustand, oben eine **Amethystscherbe** als Zutat (Lohenstaub als Brennstoff). Je höher die Stufe der Unheilvollen Flasche, desto länger hält das Stealing:
+**Brauen (Braustand, nicht an der Werkbank):** Statt einer Wasserflasche kommt eine **Unheilvolle Flasche** in den Braustand, oben eine **Amethystscherbe** als Zutat (Lohenstaub als Brennstoff). Die Stufe der Unheilvollen Flasche ist egal – das Stealing hält immer **4 Minuten**.
 
-| Stufe der Unheilvollen Flasche | Stealing-Dauer | Item-ID |
-|---|---|---|
-| I | 2 min | `craftedeffects:stealing_1` |
-| II | 3 min | `craftedeffects:stealing_2` |
-| III | 4 min | `craftedeffects:stealing_3` |
-| IV | 5 min | `craftedeffects:stealing_4` |
-| V | 6 min | `craftedeffects:stealing_5` |
+Item-ID: `craftedeffects:stealing_1`
+
 
 ## Admin-Befehle
 
@@ -218,7 +213,7 @@ Nur Operatoren (auf Realms: Spieler mit Operator-Rechten) können diese Befehle 
 | `/ce:enable <effekt> <true\|false>` | Schaltet einen Effekt ganz an oder aus (aus = nicht craftbar, keine Wirkung). |
 | `/ce:free <effekt>` | Gibt einen Effekt frei, damit er neu gecraftet werden kann. Die alte Kopie wird ungültig. |
 | `/ce:give <effekt> [spieler]` | Gibt einen Effekt direkt (nur wenn er gerade frei ist). |
-| `/ce:stealing [stufe] [spieler]` | Gibt eine Stealing-Flasche (Stufe 1–5, Standard 1). |
+| `/ce:stealing [spieler]` | Gibt eine Stealing-Flasche. |
 | `/ce:pvp <true\|false>` | Schaltet Schaden der Effekt-Angriffe gegen Spieler an oder aus. |
 | `/ce:reset` | Stellt alle Einstellungen auf die Standardbelegung zurück. |
 

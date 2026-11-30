@@ -121,22 +121,17 @@ const COMMANDS = [
   },
   {
     name: "ce:stealing",
-    description: "Gibt eine Stealing-Flasche (Stufe 1-5)",
-    optionalParameters: [
-      { name: "stufe", type: CustomCommandParamType.Integer },
-      { name: "spieler", type: CustomCommandParamType.PlayerSelector },
-    ],
-    run(origin, level, players) {
-      const stufe = level ?? 1;
-      if (stufe < 1 || stufe > STEALING_IDS.length) return fail(`Stufe muss zwischen 1 und ${STEALING_IDS.length} liegen.`);
+    description: "Gibt eine Stealing-Flasche",
+    optionalParameters: [{ name: "spieler", type: CustomCommandParamType.PlayerSelector }],
+    run(origin, players) {
       const target = players?.[0] ?? (origin.sourceEntity?.typeId === "minecraft:player" ? origin.sourceEntity : undefined);
       if (!target) return fail("Kein Spieler angegeben.");
-      const itemId = STEALING_IDS[stufe - 1];
+      const itemId = STEALING_IDS[0];
       later(() => {
         const leftover = target.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(itemId, 1));
         if (leftover) target.dimension.spawnItem(leftover, target.location);
       });
-      return ok(`Stealing (Stufe ${stufe}) geht an ${target.name}.`);
+      return ok(`Stealing geht an ${target.name}.`);
     },
   },
   {
