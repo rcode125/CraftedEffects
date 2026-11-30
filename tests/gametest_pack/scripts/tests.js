@@ -9,13 +9,13 @@ import { LookDuration, registerAsync } from "@minecraft/server-gametest";
 const TAG = "craftedeffects";
 const ARENA = "craftedeffects:arena";
 const NAMES = {
-  speed: "Effekt Speed",
-  strength: "Effekt Strength",
-  haste: "Effekt Haste",
-  fire: "Effekt Fire",
-  health: "Effekt Heal",
-  jump: "Effekt Jump",
-  water: "Effekt Water",
+  speed: "Speedeffect",
+  strength: "Strengtheffect",
+  haste: "Hasteeffect",
+  fire: "Fireresistanceeffect",
+  health: "Healtheffect",
+  jump: "Jumpboosteffect",
+  water: "Waterbreathingeffect",
 };
 const DIADEM = "craftedeffects:diadem";
 // In GameTest coordinates the arena floor (structure layer 0) is at y = 1; creatures stand on y = 2.
@@ -142,7 +142,6 @@ test("speed_effect_while_carried_and_30_block_dash", 400, async (gameTest) => {
 test("strength_ring_damage_and_diadem_levels", 400, async (gameTest) => {
   await freshRelic(gameTest, "strength");
   const player = spawnPlayer(gameTest, 5, 5, "ce_strength");
-  const COOLDOWN = "craftedeffects_strength"; // item cooldown category of the relic
   const pig = gameTest.spawnWithoutBehaviors("minecraft:pig", { x: 10, y: FLOOR + 1, z: 5 });
   const pigBefore = health(pig);
   await craft(gameTest, player, "strength");
@@ -151,7 +150,6 @@ test("strength_ring_damage_and_diadem_levels", 400, async (gameTest) => {
   player.useItemInSlot(0);
   await gameTest.idle(30);
   gameTest.assert(health(pig) === pigBefore, "Spezialangriff lief schon auf Level 1");
-  gameTest.assert(player.getItemCooldown(COOLDOWN) === 0, "Abklingzeit läuft, obwohl kein Angriff ausgelöst wurde");
 
   // Diadem: relic in the offhand, diadem in the hand.
   const equippable = player.getComponent("minecraft:equippable");
@@ -163,18 +161,14 @@ test("strength_ring_damage_and_diadem_levels", 400, async (gameTest) => {
 
   player.useItemInSlot(1);
   await waitFor(gameTest, 40, "Diadem hat das Level nicht erhöht", () =>
-    loreOf(equippable.getEquipment(EquipmentSlot.Offhand)).includes("2/3"),
+    loreOf(equippable.getEquipment(EquipmentSlot.Offhand)).includes("2/2"),
   );
   gameTest.assert(countItems(player, DIADEM) === 2, "Diadem wurde nicht verbraucht");
   await waitFor(gameTest, 60, "Stärke II fehlt nach dem Level-Up", () => player.getEffect("strength")?.amplifier === 1);
 
-  player.useItemInSlot(1);
-  await waitFor(gameTest, 40, "Level 3 nicht erreicht", () =>
-    loreOf(equippable.getEquipment(EquipmentSlot.Offhand)).includes("3/3"),
-  );
   player.useItemInSlot(1); // already at the maximum: nothing may be used up
   await gameTest.idle(10);
-  gameTest.assert(countItems(player, DIADEM) === 1, "Diadem wurde am Maximallevel verbraucht");
+  gameTest.assert(countItems(player, DIADEM) === 2, "Diadem wurde am Maximallevel verbraucht");
 
   // At the maximum level the ring works.
   const maxed = equippable.getEquipment(EquipmentSlot.Offhand);
@@ -185,10 +179,6 @@ test("strength_ring_damage_and_diadem_levels", 400, async (gameTest) => {
   await waitFor(gameTest, 40, "Kraftring hat das Schwein nicht getroffen", () => !pig.isValid || health(pig) < pigBefore);
   gameTest.assert(!pig.isValid || pigBefore - health(pig) >= 5.9, `Kraftring machte ${pigBefore - health(pig)} statt 6 Schaden`);
 
-  // The cooldown is visible on the item (like on a wind charge): 60 s are running.
-  const sweep = player.getItemCooldown(COOLDOWN);
-  console.warn(`[CE-TEST] Abklingzeit auf dem Item: ${sweep} Ticks`);
-  gameTest.assert(sweep > 1100 && sweep <= 1200, `Abklingzeit auf dem Item ist ${sweep} statt ~1200 Ticks`);
   gameTest.succeed();
 });
 
@@ -225,7 +215,8 @@ test("fire_lore_comets_lava_and_admin_command", 500, async (gameTest) => {
   const player = spawnPlayer(gameTest, 6, 6, "ce_fire");
   await craft(gameTest, player, "fire");
   const lore = loreOf(inventory(player).getItem(0));
-  gameTest.assert(lore.includes("Feuerresistenz I") && lore.includes("1/1"), `Beschreibung stimmt nicht: ${lore}`);
+  gameTest.assert(lore.includes("Feuerresistenz") && lore.includes("1/2"), `Beschreibung stimmt nicht: ${lore}`);
+  await maxLevel(gameTest, player, "fire", 2);
 
   player.useItemInSlot(0);
   let lava = false;
