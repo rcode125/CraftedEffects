@@ -3,10 +3,6 @@ name: Release CraftedEffects
 # Runs after a green "Build CraftedEffects" run on main (build + GameTests passed)
 # and publishes exactly ONE file: CraftedEffects-<version>.mcaddon.
 on:
-  workflow_run:
-    workflows: [Build CraftedEffects]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 
 permissions:
