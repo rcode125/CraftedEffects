@@ -36,8 +36,8 @@
 | Speedeffect | Schnelligkeit | 3 (III) | Dash | 60 s | Schnelligkeit VI für 30 s | 120 s |
 | Strengtheffect | Stärke | 2 (II) | Kraftring | 60 s | Stärke III für 10 s | 120 s |
 | Hasteeffect | Eile | 5 (V) | Bollwerk | 60 s | 3×3-Abbau für 20 s | 120 s |
-| Fireresistanceeffect | Feuerresistenz | 2 (II) | Kometenhagel | 120 s | Lavaschwimmer für 20 s | 120 s |
-| Healtheffect | Gesundheitsschub | 5 (V) = 30 Herzen | Lebensschild | 90 s | Gesundheitsschub (60 Herzen) für 20 s | 120 s |
+| Fireresistanceeffect | Feuerresistenz | 2 (II) | Kometenhagel | 60 s | Lavaschwimmer für 20 s | 120 s |
+| Healtheffect | Gesundheitsschub | 5 (V) = 30 Herzen | Lebensschild | 60 s | Gesundheitsschub (60 Herzen) für 20 s | 120 s |
 | Jumpboosteffect | Sprungkraft | 4 (IV) | Auto-Mace | 60 s | Sprungkraft VI für 15 s | 120 s |
 | Waterbreathingeffect | Wasseratmung | 3 (III) | Wasserblase | 60 s | Regenmacher für 30 s | 120 s |
 
@@ -102,7 +102,7 @@ Zutaten insgesamt: 2× Diamant-Spitzhacke, 2× Golderz, 2× Plattenfragment, 1×
 - **Dauerwirkung:** Feuerresistenz (Level 1 bis 2)
 - **Spezialangriff ab Level 2**
 - **Spezialangriff – Kometenhagel:** 8 Kometen erscheinen im Ring 10 Blöcke über dir und stürzen herab. Beim Aufprall gibt es eine große Explosion und fließende Lava. Du selbst bekommst keinen Schaden.
-- **Abklingzeit Angriff:** 120 Sekunden
+- **Abklingzeit Angriff:** 60 Sekunden
 - **Boost-Up (Schleichen + Rechtsklick):** Lavaschwimmer für 20 s – Ultraschnell in Lava und Feuer, Feuerresistenz, und jeder Gegner im Umkreis von 5 Blöcken brennt.
 - **Abklingzeit Boost-Up:** 120 Sekunden
 - **Item-ID:** `craftedeffects:relic_fire`
@@ -120,7 +120,7 @@ Zutaten insgesamt: 2× Feuerkugel, 2× Lohenrute, 2× Witherskelett-Schädel, 1�
 - **Dauerwirkung:** Gesundheitsschub (Level 1 bis 5) – Herzen insgesamt je Level: 10 → 16 → 20 → 26 → 30
 - **Spezialangriff ab Level 5**
 - **Spezialangriff – Lebensschild:** Baut 10 Sekunden lang eine geschlossene Kuppel aus Schilden um dich. Darin bekommst du Regeneration III, Sättigung und Sofortheilung. Gegner kommen nicht durch das Schild (sie nehmen dabei keinen Schaden), Schläge und Pfeile prallen ab; am Ende werden alle Gegner 20 Blöcke weggeschleudert.
-- **Abklingzeit Angriff:** 90 Sekunden
+- **Abklingzeit Angriff:** 60 Sekunden
 - **Boost-Up (Schleichen + Rechtsklick):** Gesundheitsschub (60 Herzen) für 20 s
 - **Abklingzeit Boost-Up:** 120 Sekunden
 - **Item-ID:** `craftedeffects:relic_health`
@@ -192,7 +192,7 @@ Zutaten insgesamt: 4× Goldbarren, 4× Spielerkopf, 1× Enderauge
 
 Eine Flasche zum **Trinken**. Danach hast du eine Zeit lang Stealing: Tötest du in dieser Zeit einen Spieler, der einen Effekt trägt, wandert sein Effekt **direkt in dein Inventar** (hast du schon einen, wird getauscht) und das Stealing ist verbraucht. Stirbst du selbst, ist das Stealing weg.
 
-**Brauen (Braustand, nicht an der Werkbank):** Statt einer Wasserflasche kommt eine **Unheilvolle Flasche** in den Braustand, oben eine **Amethystscherbe** als Zutat (Lohenstaub als Brennstoff). Die Stufe der Unheilvollen Flasche ist egal – das Stealing hält immer **4 Minuten**.
+**Brauen (Braustand, nicht an der Werkbank):** Statt einer Wasserflasche kommt eine **Unheilvolle Flasche** in den Braustand, oben eine **Amethystscherbe** als Zutat (Lohenstaub als Brennstoff). Die Stufe der Unheilvollen Flasche ist egal – das Stealing hält immer **4 Minuten**. So kommt die Flasche hinein: Mit der Unheilvollen Flasche in der Hand den Braustand **anklicken** – sie landet im ersten freien Flaschenplatz (in der Braustand-Oberfläche lässt Minecraft sie nicht hineinziehen).
 
 Item-ID: `craftedeffects:stealing_1`
 

@@ -1,5 +1,17 @@
 {
   "namespace": "hud",
+  "hud_title_text": {
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not (#hud_title_text_string = '§c§e§r'))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
   "root_panel": {
     "modifications": [
       {

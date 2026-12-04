@@ -12,7 +12,7 @@ import { distance, lookedAtTarget, normalize } from "./targets.js";
 const LAUNCH_STRENGTH = 2.55; // vertical knockback; measured in GameTests: 2.1 -> 21.8 blocks, 2.6 -> 31.3 blocks
 const SLOW_FALLING_TICKS = 100; // 5 seconds to pick a target
 const LOOK_RANGE = 40;
-const DIVE_STRENGTH = 1.8;
+const DIVE_STRENGTH = 3.6; // fast like a riptide trident (was 1.8)
 const HIT_RANGE = 3.2;
 const LANDING_SMASH_RANGE = 5; // landing right next to the target still counts, like a real mace smash
 const MAX_TICKS = 400;

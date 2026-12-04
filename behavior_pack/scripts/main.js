@@ -10,6 +10,7 @@ import { registerCommands } from "./commands.js";
 import { onDiademUse } from "./diadem.js";
 import { setupProtection } from "./protection.js";
 import { drinkStealing, setupStealing } from "./stealing.js";
+import { setupBrewing } from "./brewing.js";
 
 const RELIC_COMPONENT = "craftedeffects:relic";
 const DIADEM_COMPONENT = "craftedeffects:diadem";
@@ -51,6 +52,7 @@ setupAutoMace();
 setupFx();
 setupWater();
 setupStealing();
+setupBrewing();
 
 const activeRelics = new Map(); // player id -> relic keys currently carried
 let reportedUnreadable = false;

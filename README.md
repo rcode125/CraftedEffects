@@ -20,14 +20,14 @@ Add-on für Minecraft **Bedrock Edition 26.3**, für **normale Welten und Realms
 ## Installation – normale Welt
 
 1. Alte Versionen (Eternal Elixir, 9x Mace) in der Welt deaktivieren und unter *Einstellungen → Speicher* löschen.
-2. Die heruntergeladene `CraftedEffects-<version>.mcaddon` öffnen (oder selbst gebaut: `build/CraftedEffects-6.0.0.mcaddon`); Minecraft importiert beide Packs.
-3. Welt bearbeiten → **Verhaltenspakete**: *CraftedEffects Behavior Pack v6.0.0* aktivieren (das Ressourcenpaket wird automatisch mit aktiviert).
+2. Die heruntergeladene `CraftedEffects-<version>.mcaddon` öffnen (oder selbst gebaut: `build/CraftedEffects-7.0.0.mcaddon`); Minecraft importiert beide Packs.
+3. Welt bearbeiten → **Verhaltenspakete**: *CraftedEffects Behavior Pack v7.0.0* aktivieren (das Ressourcenpaket wird automatisch mit aktiviert).
 4. Es werden **keine Experimente** und **keine Cheats** benötigt.
 
 ## Installation – Realm
 
 1. Das `.mcaddon` wie oben importieren.
-2. *Realm bearbeiten → Verhaltenspakete* → *CraftedEffects Behavior Pack v6.0.0* aktivieren und bestätigen. Alternativ: das Add-on in einer lokalen Welt aktivieren und diese über *Welt ersetzen* hochladen.
+2. *Realm bearbeiten → Verhaltenspakete* → *CraftedEffects Behavior Pack v7.0.0* aktivieren und bestätigen. Alternativ: das Add-on in einer lokalen Welt aktivieren und diese über *Welt ersetzen* hochladen.
 3. Admin-Befehle funktionieren für Spieler mit **Operator**-Rechten (Realm-Einstellungen → Mitglieder → Operator).
 
 ## Kurzüberblick
@@ -37,9 +37,9 @@ Add-on für Minecraft **Bedrock Edition 26.3**, für **normale Welten und Realms
 | Speedeffect | Schnelligkeit (3) | Dash 30 Blöcke wie ein Riptide-Dreizack | 60 s | Schnelligkeit VI, 30 s | 120 s |
 | Strengtheffect | Stärke (2) | Ring aus Netherite-Schwertern, 3 Herzen Schaden (auch durch Netherite) | 60 s | Stärke III, 10 s | 120 s |
 | Hasteeffect | Eile (5) | Bollwerk: 3 s unverwundbar + Explosion wie ein Endkristall (zerstört auch Obsidian und Bedrock) | 60 s | 3×3-Abbau, 20 s | 120 s |
-| Fireresistanceeffect | Feuerresistenz (2) | Kometenhagel: 8 Kometen, große Explosionen, fließende Lava | 120 s | Ultraschnell in Lava/Feuer, Gegner im 5-Block-Umkreis brennen, 20 s | 120 s |
-| Healtheffect | Gesundheitsschub (5 = 30 Herzen) | Lebensschild: geschlossene Kuppel aus Schilden für 10 s, Gegner kommen nicht durch (ohne Schaden), Regeneration III, am Ende fliegen Gegner 20 Blöcke weg | 90 s | 60 Herzen, 20 s | 120 s |
-| Jumpboosteffect | Sprungkraft (4) | Auto-Mace: 30 Blöcke hoch, genauer Dash aufs Ziel, Smash nach Fallhöhe – auch ohne Mace | 60 s | Sprungkraft VI, 15 s | 120 s |
+| Fireresistanceeffect | Feuerresistenz (2) | Kometenhagel: 8 Kometen, große Explosionen, fließende Lava | 60 s | Ultraschnell in Lava/Feuer, Gegner im 5-Block-Umkreis brennen, 20 s | 120 s |
+| Healtheffect | Gesundheitsschub (5 = 30 Herzen) | Lebensschild: geschlossene Kuppel aus Schilden für 10 s, Gegner kommen nicht durch (ohne Schaden), Regeneration III, am Ende fliegen Gegner 20 Blöcke weg | 60 s | 60 Herzen, 20 s | 120 s |
+| Jumpboosteffect | Sprungkraft (4) | Auto-Mace: 30 Blöcke hoch, schneller Dash aufs Ziel (wie Riptide), Smash nach Fallhöhe – auch ohne Mace | 60 s | Sprungkraft VI, 15 s | 120 s |
 | Waterbreathingeffect | Wasseratmung (3) | Wasserblase: sichtbare Blase hält Gegner und Spieler 10 s fest, macht Schaden, du kannst hineinschlagen | 60 s | Regen, 30 s | 120 s |
 
 Die genauen Rezepte stehen in [EFFEKTE.md](EFFEKTE.md). Der **Spezialangriff** wird erst freigeschaltet, wenn der Effekt sein **Maximallevel** erreicht hat (Zahl in Klammern); der **Boost-Up** geht ab Level 1. Beim Gesundheitsschub steigen die Herzen pro Level: 10 → 16 → 20 → 26 → 30 (Gesundheitsschub geht nur in 2-Herz-Schritten).
@@ -65,7 +65,7 @@ Diadem in die Hand, **Rechtsklick** → dein Effekt (irgendwo im Inventar, in de
 - Effekte **verbrennen und explodieren nicht** – aus Lava, Feuer, Kaktus oder Explosionen tauchen sie auf sicherem Boden wieder auf. Nur das **Void** zerstört sie sofort.
 - Liegt ein Effekt **5 Minuten außerhalb eines Spieler-Inventars** (Boden, Truhe, Endertruhe, Fass, Shulkerkiste …), verfällt er und kann neu gecraftet werden. Wer offline ist, behält seinen Effekt.
 - Beim **Tod** behältst du deinen Effekt. Nur wer dich mit aktivem **Stealing** tötet, bekommt ihn (das Stealing ist danach verbraucht).
-- **Stealing-Flasche:** im **Braustand** brauen – Unheilvolle Flasche statt Wasserflasche, Amethystscherbe als Zutat –, dann trinken. Das Stealing hält 4 Minuten (die Stufe der Unheilvollen Flasche ist egal). Stirbst du, ist das Stealing weg.
+- **Stealing-Flasche:** im **Braustand** brauen – Unheilvolle Flasche statt Wasserflasche (mit der Flasche in der Hand den Braustand anklicken, dann landet sie im Flaschenplatz), Amethystscherbe als Zutat –, dann trinken. Das Stealing hält 4 Minuten (die Stufe der Unheilvollen Flasche ist egal). Stirbst du, ist das Stealing weg.
 
 ## Chat-Meldungen
 

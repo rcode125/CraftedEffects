@@ -9,6 +9,8 @@ import { DATA } from "./data.js";
 const PROPERTY = "ce:stealing_ticks"; // remaining Stealing time in ticks
 const STEP_TICKS = 20;
 const MINUTES = DATA.stealing; // item id -> minutes
+// Amethyst-coloured Raid Omen particles (resource pack, made by scripts/generate_content.py).
+const STEALING_PARTICLE = "craftedeffects:stealing_omen";
 
 export const STEALING_IDS = Object.keys(MINUTES);
 
@@ -55,7 +57,7 @@ export function setupStealing() {
         if (next > 0) {
           player.setDynamicProperty(PROPERTY, next);
           try {
-            player.dimension.spawnParticle("minecraft:witchspell_emitter", { ...player.location, y: player.location.y + 1 });
+            player.dimension.spawnParticle(STEALING_PARTICLE,{ ...player.location, y: player.location.y + 1 });
           } catch {
             // Not important.
           }

@@ -22,7 +22,7 @@ ART_DIR = ROOT / "art" / "items"  # hand-drawn textures (e.g. from the Pixelstat
 NAMESPACE = "craftedeffects"
 ITEM_FORMAT = "1.21.90"
 RECIPE_FORMAT = "1.20.10"
-CONFIG_VERSION = 8  # bump when the relic table changes; old world settings are migrated (levels kept). 6 = cooldown-bar version
+CONFIG_VERSION = 9  # bump when the relic table changes; old world settings are migrated (levels kept). 6 = cooldown-bar version
 
 # Item ids used in recipes -> German name (for EFFEKTE.md)
 ITEM_NAMES = {
@@ -184,7 +184,7 @@ RELICS = [
     {
         "key": "fire", "name": "Fireresistanceeffect", "effect": "fire_resistance", "max_level": 2,
         "amplifiers": [0, 0],  # fire resistance has no stronger level; level 2 unlocks the attack
-        "attack": "comets", "cooldown": 120, "colour": (255, 120, 20),
+        "attack": "comets", "cooldown": 60, "colour": (255, 120, 20),
         "boost": {"type": "lava", "duration": 20, "cooldown": 120},
         "pattern": ["CRC", "SBS", "LRL"],
         "ingredients": {
@@ -197,7 +197,7 @@ RELICS = [
         # 10 -> 15 -> 20 -> 25 -> 30 becomes 10 -> 16 -> 20 -> 26 -> 30 hearts.
         "key": "health", "name": "Healtheffect", "effect": "health_boost", "max_level": 5,
         "amplifiers": [-1, 2, 4, 7, 9],
-        "attack": "aegis", "cooldown": 90, "colour": (255, 105, 180),
+        "attack": "aegis", "cooldown": 60, "colour": (255, 105, 180),
         "boost": {"type": "effect", "effect": "health_boost", "amplifier": 24, "duration": 20, "cooldown": 120},
         "pattern": ["CPC", "TBT", "AOA"],
         "ingredients": {
@@ -451,31 +451,32 @@ def shield_dome_geometry():
     import math
     bones = [{"name": "root", "pivot": [0, 0, 0]}]
     row_step = 21  # degrees per row; a 22-pixel shield covers ~22.5 degrees at this radius, so rows overlap
-    elevation = 0
     row = 0
     index = 0
 
-    def shield(pitch, yaw):
+    def shield(pitch, yaw, width=SHIELD_W, height=SHIELD_H, uv=(0, 0), lift=0.0):
         nonlocal index
         bones.append({
             "name": f"shield{index}", "parent": "root", "pivot": [0, 12, 0], "rotation": [-pitch, round(yaw, 2), 0],
-            "cubes": [{"origin": [-SHIELD_W / 2, 12 - SHIELD_H / 2, -DOME_RADIUS - 1], "size": [SHIELD_W, SHIELD_H, 1],
-                       "uv": [0, 0]}],
+            "cubes": [{"origin": [-width / 2, 12 - height / 2, -DOME_RADIUS - 1 - lift], "size": [width, height, 1],
+                       "uv": list(uv)}],
         })
         index += 1
 
-    while elevation < 90:  # rows at 0, 21, 42, 63 and 84 degrees
+    # Rows at 0, 21, 42 and 63 degrees, the top row at 75 so it ends just below the top (~86 degrees)
+    # instead of reaching over it and crossing the shields of the other side.
+    for elevation in (0, 21, 42, 63, 75):
         lower = max(0, elevation - row_step / 2)  # the widest part of this row decides how many shields it needs
         circumference = 2 * math.pi * DOME_RADIUS * math.cos(math.radians(lower))
         count = math.ceil(circumference / (SHIELD_W * 0.92))
         offset = 180 / count if row % 2 else 0  # every second row shifted by half a shield, like bricks
         for i in range(count):
             shield(elevation, 360 * i / count + offset)
-        elevation += row_step
         row += 1
-    # The cap: two crossed shields lying flat on top.
-    shield(90, 0)
-    shield(90, 90)
+    # The cap closes the small hole in the middle: the centre of a shield (with its boss), lying flat on
+    # top, a second one turned by 45 degrees and lifted a little so the two never flicker into each other.
+    shield(90, 0, 12, 12, uv=(0, 5))
+    shield(90, 45, 12, 12, uv=(0, 5), lift=0.2)
     return geometry_file("geometry.craftedeffects.shield_dome", 64, 64, bones, bounds=(10, 7))
 
 
@@ -523,6 +524,59 @@ def bubble_texture():
     return png_bytes(pixels)
 
 
+# Stealing particles: the vanilla Raid Omen particle (minecraft:raid_omen_emitter, same shape and
+# motion), recoloured from red to amethyst. Must match STEALING_PARTICLE in behavior_pack/scripts/stealing.js.
+STEALING_PARTICLE = "craftedeffects:stealing_omen"
+STEALING_PARTICLE_TEXTURE = "textures/particle/craftedeffects_stealing_omen"
+
+
+def stealing_particle_texture():
+    """The 5x5 Raid Omen sprite with amethyst colours instead of red."""
+    clear, light, dark = (0, 0, 0, 0), (207, 160, 243, 255), (141, 92, 198, 255)
+    rows = [".LLL.", "LLLDD", "L.D.D", ".LDD.", ".D.D."]
+    return png_bytes([[{".": clear, "L": light, "D": dark}[c] for c in row] for row in rows], size=5)
+
+
+def stealing_particle():
+    return {
+        "format_version": "1.26.10",
+        "particle_effect": {
+            "description": {
+                "identifier": STEALING_PARTICLE,
+                "basic_render_parameters": {"material": "particles_alpha", "texture": STEALING_PARTICLE_TEXTURE},
+            },
+            "components": {
+                "minecraft:emitter_lifetime_once": {},
+                "minecraft:emitter_rate_instant": {"num_particles": 3},
+                "minecraft:emitter_shape_custom": {
+                    "direction": ["Math.random(-0.25, 0.25)", "Math.random(0, 1)", "Math.random(-0.25, 0.25)"],
+                },
+                "minecraft:particle_appearance_billboard": {
+                    "size": [0.125, 0.125],
+                    "facing_camera_mode": "lookat_xyz",
+                    "direction": {"mode": "derive_from_velocity", "custom_direction": [0, 0, 0],
+                                  "min_speed_threshold": 0.1},
+                    "uv": {"texture_width": 16, "texture_height": 16, "uv": [0, 0], "uv_size": [16, 16]},
+                },
+                "minecraft:particle_appearance_lighting": {},
+                "minecraft:particle_initial_speed": "(Math.random(0, 1) + Math.random(0, 1) + 1) * 0.55",
+                "minecraft:particle_lifetime_expression": {"max_lifetime": "Math.random(0.85, 1.35)"},
+                "minecraft:particle_motion_collision": {
+                    "collision_drag": 1, "coefficient_of_restitution": 1, "collision_radius": 0.01,
+                    "expire_on_contact": True, "events": [],
+                },
+                "minecraft:particle_motion_dynamic": {
+                    "linear_acceleration": [
+                        "(variable.particle_random_1 * 2 - 1)*0.5 - (variable.particle_age * 0.4) * 2.5",
+                        "1 + (0.08 * variable.particle_age) - (variable.particle_age * 0.4) * 1.5",
+                        "(variable.particle_random_2 * 2 - 1)*0.5 - (variable.particle_age * 0.4) * 2.5",
+                    ],
+                },
+            },
+        },
+    }
+
+
 FX_ENTITIES = [
     ("sword_fx", "textures/items/netherite_sword", "geometry.craftedeffects.sword_fx", sword_geometry, "entity_alphatest"),
     ("shield_dome", "textures/entity/shield", "geometry.craftedeffects.shield_dome", shield_dome_geometry,
@@ -532,12 +586,24 @@ FX_ENTITIES = [
 
 # Touch players have no crosshair: during the Auto-Mace the script sends this (invisible) title
 # and the HUD shows the vanilla crosshair in the middle of the screen while it is the current title.
+# The vanilla title box would still draw its black background above the crosshair, so the title is
+# hidden while this text is shown.
 CROSSHAIR_TITLE = "§c§e§r"
 
 
 def hud_screen():
     return {
         "namespace": "hud",
+        "hud_title_text": {
+            "bindings": [
+                {"binding_name": "#hud_title_text_string"},
+                {
+                    "binding_type": "view",
+                    "source_property_name": f"(not (#hud_title_text_string = '{CROSSHAIR_TITLE}'))",
+                    "target_property_name": "#visible",
+                },
+            ],
+        },
         "root_panel": {
             "modifications": [{
                 "array_name": "controls",
@@ -665,6 +731,9 @@ def generate_packs():
 
     (RP_DIR / "textures" / "entity").mkdir(parents=True, exist_ok=True)
     (RP_DIR / f"{BUBBLE_TEXTURE}.png").write_bytes(bubble_texture())
+    (RP_DIR / "textures" / "particle").mkdir(parents=True, exist_ok=True)
+    (RP_DIR / f"{STEALING_PARTICLE_TEXTURE}.png").write_bytes(stealing_particle_texture())
+    write_json(RP_DIR / "particles" / "stealing_omen.json", stealing_particle())
     for name, texture, geometry, build_geometry, material in FX_ENTITIES:
         identifier = f"{NAMESPACE}:{name}"
         write_json(BP_DIR / "entities" / f"{name}.json", fx_behavior(identifier))
@@ -836,7 +905,9 @@ def generate_guide():
         "",
         "**Brauen (Braustand, nicht an der Werkbank):** Statt einer Wasserflasche kommt eine **Unheilvolle Flasche** "
         f"in den Braustand, oben eine **Amethystscherbe** als Zutat (Lohenstaub als Brennstoff). Die Stufe der "
-        f"Unheilvollen Flasche ist egal – das Stealing hält immer **{STEALING['minutes'][0]} Minuten**.",
+        f"Unheilvollen Flasche ist egal – das Stealing hält immer **{STEALING['minutes'][0]} Minuten**. "
+        "So kommt die Flasche hinein: Mit der Unheilvollen Flasche in der Hand den Braustand **anklicken** – sie "
+        "landet im ersten freien Flaschenplatz (in der Braustand-Oberfläche lässt Minecraft sie nicht hineinziehen).",
         "",
         f"Item-ID: `{NAMESPACE}:{stealing_id(1)}`",
         "",
