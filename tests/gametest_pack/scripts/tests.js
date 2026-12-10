@@ -297,16 +297,14 @@ test("health_shield_and_level_reset_after_loss", 900, async (gameTest) => {
   gameTest.assert(domes.length === 1, "Schildkuppel ist nach 8 s schon weg");
   await gameTest.idle(60);
 
-  // Raise the level, lose the relic in lava, craft it again: back to level 1.
+  // Raise the level, free the relic (relics no longer burn in lava), craft it again: back to level 1.
   command(gameTest, "ce:level health 3");
   await waitFor(gameTest, 40, "Level 3 wurde nicht gesetzt", () => loreOf(inventory(player).getItem(0)).includes("3/5"));
   const lore = loreOf(inventory(player).getItem(0));
   gameTest.assert(lore.includes("20 Herzen"), `Level 3 sollte 20 Herzen geben: ${lore}`);
-  const relic = inventory(player).getItem(0);
   inventory(player).setItem(0, undefined);
-  gameTest.setBlockType("minecraft:lava", { x: 10, y: FLOOR, z: 10 }); // a lava pit in the floor
-  gameTest.spawnItem(relic, { x: 10.5, y: FLOOR + 1.5, z: 10.5 });
-  await gameTest.idle(120); // burn + the add-on's 3 s loss check
+  command(gameTest, "ce:free health");
+  await gameTest.idle(20);
 
   await craft(gameTest, player, "health", 1);
   gameTest.assert(loreOf(inventory(player).getItem(1)).includes("1/5"), "Neu gecraftetes Relikt ist nicht auf Level 1");
