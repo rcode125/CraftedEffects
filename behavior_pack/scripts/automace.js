@@ -1,7 +1,7 @@
 import { EntityDamageCause, InputMode, system, world } from "@minecraft/server";
 import { DATA } from "./data.js";
 import { protect } from "./protection.js";
-import { distance, lookedAtTarget, normalize } from "./targets.js";
+import { distance, knockbackScale, lookedAtTarget, normalize } from "./targets.js";
 
 // Auto-Mace phases:
 //   rise  -> launched straight up (~30 blocks)
@@ -28,7 +28,7 @@ export function isInAutoMace(player) {
 
 export function startAutoMace(player) {
   protect(player, "fall", MAX_TICKS + 100);
-  player.applyKnockback({ x: 0, z: 0 }, LAUNCH_STRENGTH);
+  player.applyKnockback({ x: 0, z: 0 }, LAUNCH_STRENGTH * knockbackScale(player)); // same height in any armour
   playSound(player, "wind_charge.burst");
   states.set(player.id, { phase: "rise", ticks: 0, apexY: player.location.y, target: undefined });
 }
@@ -192,7 +192,8 @@ function tick(player, state) {
       y: (target.location.y + head.y) / 2 - player.location.y, // aim at the body's middle
       z: target.location.z - player.location.z,
     });
-    player.applyKnockback({ x: direction.x * DIVE_STRENGTH, z: direction.z * DIVE_STRENGTH }, direction.y * DIVE_STRENGTH);
+    const strength = DIVE_STRENGTH * knockbackScale(player);
+    player.applyKnockback({ x: direction.x * strength, z: direction.z * strength }, direction.y * strength);
   }
 }
 

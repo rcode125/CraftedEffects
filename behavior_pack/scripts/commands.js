@@ -158,7 +158,12 @@ const COMMANDS = [
     mandatoryParameters: [RELIC_PARAM],
     run(_origin, key) {
       if (!isRelicKey(key)) return unknownRelic();
-      later(() => freeRelic(key));
+      later(() => {
+        const wasTaken = !isRelicFree(key);
+        freeRelic(key);
+        // Public: everyone may know that this effect can be crafted again.
+        if (wasTaken) world.sendMessage(`§e${relicConfig(key).name} kann wieder gecraftet werden.`);
+      });
       return ok(`Effekt ${key} ist frei. Eine noch vorhandene alte Kopie wird ungültig, sobald ein neuer gecraftet wird.`);
     },
   },
@@ -197,8 +202,7 @@ const COMMANDS = [
     description: "Stellt die Standardbelegung aller Effekte wieder her",
     run(_origin) {
       later(() => {
-        resetConfig();
-        world.sendMessage("§eCraftedEffects: Alle Effekte wurden auf Standard zurückgesetzt.");
+        resetConfig(); // the admin gets the command's own answer; nobody else is told in the chat
       });
       return ok("Standardbelegung wird wiederhergestellt.");
     },

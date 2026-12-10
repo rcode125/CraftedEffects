@@ -4,7 +4,7 @@ import { registeredSerial, serialOf } from "./registry.js";
 import { isInAutoMace, startAutoMace } from "./automace.js";
 import { BUBBLE_FX, SHIELD_DOME, SWORD_FX, moveFx, removeFx, spawnFx } from "./fx.js";
 import { protect } from "./protection.js";
-import { distance, lookedAtOrNearest, nearbyTargets, normalize } from "./targets.js";
+import { distance, isValidTarget, knockbackScale, lookedAtOrNearest, nearbyTargets, normalize } from "./targets.js";
 
 const cooldowns = new Map(); // "playerId:relicKey" -> tick when ready again
 
@@ -15,7 +15,7 @@ const DASH_HORIZONTAL = 2.7;
 const DASH_VERTICAL = 2.55;
 const DASH_LIFT = 0.25; // a little lift so a flat dash does not scrape along the ground
 const RING_MAX_RADIUS = 10;
-const RING_DAMAGE = 6; // 3 hearts; "magic" ignores armour, so it is 3 hearts even through full netherite
+const RING_DAMAGE = 10; // 5 hearts; "magic" ignores armour, so it is 3 hearts even through full netherite
 const RING_SWORDS = 12;
 const FORTRESS_TICKS = 60; // 3 seconds
 const FORTRESS_POWER = 6; // end crystal
@@ -25,16 +25,21 @@ const COMET_COUNT = 8;
 const COMET_RING_RADIUS = 6;
 const COMET_HEIGHT = 10;
 const COMET_POWER = 4;
+const COMET_DAMAGE = 8; // 4 extra hearts for everything near the impact
+const COMET_DAMAGE_RADIUS = 4;
 const AEGIS_RADIUS = 3.5; // must match the dome model (scripts/generate_content.py: 56 pixels)
 const AEGIS_CENTER_HEIGHT = 0.75; // the dome is centred 12 pixels above the feet
 const AEGIS_WALL_GAP = 0.6; // enemies are set this far outside the wall
+const AEGIS_TOUCH_DAMAGE = 4; // 2 hearts when an enemy touches the shield
+const AEGIS_TOUCH_PUSH = 2.2; // thrown back about 8 blocks
+const AEGIS_TOUCH_EVERY = 10; // ticks between two contact hits on the same enemy
 const AEGIS_TICKS = 200; // 10 seconds
 const AEGIS_FINAL_RADIUS = 10;
 const AEGIS_FINAL_PUSH = 4.5; // about 20 blocks
 const BUBBLE_TICKS = 200; // 10 seconds
-const BUBBLE_DAMAGE = 2; // 1 heart per second
+const BUBBLE_DAMAGE = 4; // 2 hearts per second
 const BUBBLE_REACH = 13; // normal reach + 10
-const BUBBLE_HIT_DAMAGE = 6; // 3 hearts per hit of the owner into the bubble
+const BUBBLE_HIT_DAMAGE = 8; // 4 hearts per hit of the owner into the bubble
 const BUBBLE_HIT_EVERY = 8; // ticks between two hits into the bubble
 
 const shields = new Map(); // player id -> tick when the shield ends
@@ -119,6 +124,18 @@ function cometImpact(owner, dimension, location, lavaBlock) {
   }
   // No "source": protect() already keeps the owner safe, and passing the player fails for some player types.
   dimension.createExplosion(location, COMET_POWER, { breaksBlocks: true, causesFire: false });
+  // Extra damage on top of the explosion, so the comets hit harder without destroying more blocks.
+  if (owner.isValid) {
+    for (const target of dimension.getEntities({ location, maxDistance: COMET_DAMAGE_RADIUS })) {
+      if (!isValidTarget(owner, target)) continue;
+      try {
+        target.applyDamage(COMET_DAMAGE, { cause: EntityDamageCause.magic, damagingEntity: owner });
+        target.setOnFire(4, true);
+      } catch {
+        // Target just died - not important.
+      }
+    }
+  }
   // Lava where the comet struck (the explosion may have cleared the spot). On Bedrock
   // "minecraft:lava" is still lava that never spreads; "flowing_lava" is a source block that flows.
   for (const block of [lavaBlock, dimension.getBlock(location), lavaBlock?.below()]) {
@@ -164,9 +181,11 @@ function bubbleParticles(dimension, center, tick) {
   }
 }
 
+const shieldTouches = new Map(); // "playerId:targetId" -> tick of the last contact hit
+
 /**
  * The shield dome is a solid wall: enemies that are inside (or try to get in) are set back just
- * outside of it - no damage, no knockback. The dome is a half sphere around the player's hips.
+ * outside of it, take damage and are thrown away. The dome is a half sphere around the player's hips.
  */
 function keepOutside(player) {
   const center = { x: player.location.x, y: player.location.y + AEGIS_CENTER_HEIGHT, z: player.location.z };
@@ -188,6 +207,15 @@ function keepOutside(player) {
     } catch {
       // Chunk not loaded - not important.
     }
+    const touchId = `${player.id}:${target.id}`;
+    if ((shieldTouches.get(touchId) ?? -99) + AEGIS_TOUCH_EVERY > system.currentTick) continue;
+    shieldTouches.set(touchId, system.currentTick);
+    try {
+      target.applyDamage(AEGIS_TOUCH_DAMAGE, { cause: EntityDamageCause.magic, damagingEntity: player });
+      if (target.isValid) pushAway(center, target, AEGIS_TOUCH_PUSH, 0.5);
+    } catch {
+      // Target just died - not important.
+    }
   }
 }
 
@@ -198,13 +226,16 @@ const ATTACKS = {
   dash(player) {
     const view = player.getViewDirection();
     protect(player, "fall", 200);
+    // Netherite armour resists knockback; scale it away so the dash is always 30 blocks.
+    const scale = knockbackScale(player);
+    const horizontal = DASH_HORIZONTAL * scale;
     const flat = Math.hypot(view.x, view.z);
-    const vertical = view.y * DASH_VERTICAL + (Math.abs(view.y) < 0.5 ? DASH_LIFT : 0);
-    player.applyKnockback({ x: view.x * DASH_HORIZONTAL, z: view.z * DASH_HORIZONTAL }, vertical);
+    const vertical = (view.y * DASH_VERTICAL + (Math.abs(view.y) < 0.5 ? DASH_LIFT : 0)) * scale;
+    player.applyKnockback({ x: view.x * horizontal, z: view.z * horizontal }, vertical);
     // Riptide keeps pushing while the trident spins: keep the speed for the first ticks.
     repeat(4, 1, () => {
       if (!player.isValid || flat < 0.05) return false;
-      player.applyKnockback({ x: view.x * DASH_HORIZONTAL, z: view.z * DASH_HORIZONTAL }, player.getVelocity().y);
+      player.applyKnockback({ x: view.x * horizontal, z: view.z * horizontal }, player.getVelocity().y * scale);
       return true;
     });
     return true;
@@ -310,6 +341,7 @@ const ATTACKS = {
         // The shield breaks: everyone around is thrown about 20 blocks away.
         removeFx(dome);
         shields.delete(player.id);
+        for (const id of shieldTouches.keys()) if (id.startsWith(`${player.id}:`)) shieldTouches.delete(id);
         playSound(player, "random.break");
         particle(dimension, "minecraft:huge_explosion_emitter", { ...center, y: center.y + 1 });
         for (const target of nearbyTargets(player, AEGIS_FINAL_RADIUS)) pushAway(center, target, AEGIS_FINAL_PUSH, 0.7);

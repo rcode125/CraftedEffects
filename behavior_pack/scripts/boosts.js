@@ -1,9 +1,9 @@
-import { EntityDamageCause, WeatherType, system, world } from "@minecraft/server";
+import { ButtonState, EntityDamageCause, InputButton, WeatherType, system, world } from "@minecraft/server";
 import { relicConfig, relicKey, setEffectOn } from "./config.js";
 import { registeredSerial, serialOf } from "./registry.js";
 import { attackCooldownLeft, useRelic } from "./attacks.js";
 import { protect } from "./protection.js";
-import { nearbyTargets } from "./targets.js";
+import { knockbackScale, nearbyTargets } from "./targets.js";
 
 // Controls with a relic in the main hand:
 //   right-click                      -> special attack (attacks.js)
@@ -15,6 +15,13 @@ const holds = new Map(); // player id -> { key, start, done }
 const boostCooldowns = new Map(); // "playerId:key" -> tick when ready again
 const veinUntil = new Map(); // player id -> tick (haste boost: 3x3 mining)
 const lavaUntil = new Map(); // player id -> tick (fire boost: lava swimming)
+const doubleJumps = new Map(); // player id -> { until, lastGround, used } (jump boost: double jump)
+
+const LAVA_SPEED = 0.32; // blocks per tick while moving in lava (about sprinting speed on land)
+const LAVA_RISE = 0.3; // upwards speed while jump is held in lava
+const DOUBLE_JUMP_STRENGTH = 0.62; // second jump, a bit higher than a normal jump
+const DOUBLE_JUMP_MIN_AIR_TICKS = 3; // the press that starts the first jump must not count as the second
+const HEALTH_REGEN_TICKS = 140; // after the health boost: Regeneration V for 7 s (~20 hearts)
 
 const UNBREAKABLE = new Set([
   "minecraft:bedrock", "minecraft:barrier", "minecraft:end_portal_frame", "minecraft:end_portal",
@@ -100,7 +107,15 @@ export function useBoost(player, key) {
         player.addEffect(relic.boostEffect, ticks, { amplifier: relic.boostAmplifier, showParticles: true });
         if (relic.boostEffect === "health_boost") {
           system.run(() => player.isValid && player.getComponent("minecraft:health")?.resetToMaxValue());
+          // When the boost runs out the hearts drop to the normal maximum and the extra hearts are empty:
+          // a short, strong regeneration fills them up again.
+          system.runTimeout(() => {
+            if (player.isValid) player.addEffect("regeneration", HEALTH_REGEN_TICKS, { amplifier: 4, showParticles: true });
+          }, ticks + 2);
         }
+        break;
+      case "doublejump":
+        doubleJumps.set(player.id, { until: system.currentTick + ticks, lastGround: system.currentTick, used: false });
         break;
       case "vein":
         veinUntil.set(player.id, system.currentTick + ticks);
@@ -151,13 +166,39 @@ function mineArea(player, block, dimension) {
   }
 }
 
+/** Direction the player wants to move in (keys or joystick), on the ground plane; undefined = standing still. */
+function inputDirection(player) {
+  let move;
+  try {
+    move = player.inputInfo.getMovementVector(); // x: left (+) / right (-), y: forward (+) / back (-)
+  } catch {
+    return undefined;
+  }
+  if (!move || Math.hypot(move.x, move.y) < 0.1) return undefined;
+  const yaw = (player.getRotation().y * Math.PI) / 180;
+  const forward = { x: -Math.sin(yaw), z: Math.cos(yaw) };
+  const left = { x: Math.cos(yaw), z: Math.sin(yaw) };
+  const x = forward.x * move.y + left.x * move.x;
+  const z = forward.z * move.y + left.z * move.x;
+  const length = Math.hypot(x, z) || 1;
+  const strength = Math.min(1, Math.hypot(move.x, move.y)); // half-pushed joystick = half speed
+  return { x: (x / length) * strength, z: (z / length) * strength };
+}
+
+/** Fire boost: in lava you move like with Depth Strider in water - steered by your movement keys. */
 function lavaTick(player, tick) {
   const feet = player.dimension.getBlock(player.location);
   const body = feet?.above();
   const inLava = (feet && LAVA_LIKE.has(feet.typeId)) || (body && LAVA_LIKE.has(body.typeId));
   if (inLava) {
-    const view = player.getViewDirection();
-    player.applyKnockback({ x: view.x * 0.9, z: view.z * 0.9 }, view.y * 0.6 + 0.04);
+    const direction = inputDirection(player);
+    const rising = player.isJumping;
+    if (direction || rising) {
+      const scale = knockbackScale(player);
+      const vertical = rising ? LAVA_RISE : player.getVelocity().y;
+      const speed = LAVA_SPEED * scale;
+      player.applyKnockback({ x: (direction?.x ?? 0) * speed, z: (direction?.z ?? 0) * speed }, vertical * scale);
+    }
   }
   if (tick % 20 === 0) {
     for (const target of nearbyTargets(player, 5)) target.setOnFire(4, true);
@@ -202,6 +243,25 @@ export function setupBoosts() {
     });
   });
 
+  // Jump boost: a second jump in the air.
+  world.afterEvents.playerButtonInput.subscribe(({ player }) => {
+    const state = doubleJumps.get(player?.id);
+    const now = system.currentTick;
+    if (!state || state.until < now || state.used) return;
+    try {
+      if (player.isOnGround || player.isFlying || player.isGliding || player.isInWater || player.isSwimming) return;
+      if (now - state.lastGround < DOUBLE_JUMP_MIN_AIR_TICKS) return;
+      state.used = true;
+      const scale = knockbackScale(player);
+      const velocity = player.getVelocity();
+      player.applyKnockback({ x: velocity.x * scale, z: velocity.z * scale }, DOUBLE_JUMP_STRENGTH * scale);
+      player.dimension.spawnParticle("minecraft:wind_explosion_emitter", player.location);
+    } catch {
+      // Player not ready or particle missing - not important.
+    }
+    playSound(player, "wind_charge.burst");
+  }, { buttons: [InputButton.Jump], state: ButtonState.Pressed });
+
   // Fire boost: no damage from lava/fire while it runs.
   world.beforeEvents.entityHurt.subscribe((event) => {
     const until = lavaUntil.get(event.hurtEntity?.id);
@@ -242,6 +302,21 @@ export function setupBoosts() {
       }
     }
     for (const [playerId, until] of veinUntil) if (until < now) veinUntil.delete(playerId);
+    for (const [playerId, state] of doubleJumps) {
+      if (state.until < now) {
+        doubleJumps.delete(playerId);
+        continue;
+      }
+      const player = world.getEntity(playerId);
+      try {
+        if (player?.isValid && (player.isOnGround || player.isInWater)) {
+          state.lastGround = now;
+          state.used = false; // landed: the double jump is ready again
+        }
+      } catch {
+        // Player not ready.
+      }
+    }
     // Hold fallback: if the complete event did not arrive, 5 s of holding still toggles.
     for (const [playerId, hold] of holds) {
       const player = world.getEntity(playerId);
@@ -274,5 +349,6 @@ export function setupBoosts() {
     holds.delete(playerId);
     veinUntil.delete(playerId);
     lavaUntil.delete(playerId);
+    doubleJumps.delete(playerId);
   });
 }

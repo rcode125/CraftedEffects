@@ -19,6 +19,8 @@
 
 Über der Hotbar stehen die Abklingzeiten von Angriff und Boost getrennt.
 
+**Chat:** Für alle sichtbar ist nur, wenn ein Effekt **gecraftet**, **zerstört/verloren** oder **wieder craftbar** wird. Alles andere (z. B. „Spezialangriff ist wieder bereit“, „Boost-Up ist wieder bereit“) sieht nur der Spieler, den es betrifft.
+
 ### Verlust
 
 - Effekte **verbrennen nicht und explodieren nicht** (Lava, Feuer, Kaktus, TNT, Blitz). Nur das **Void** zerstört einen Effekt sofort.
@@ -33,12 +35,12 @@
 
 | Effekt | Dauerwirkung | Max. Level (= Spezialangriff frei) | Spezialangriff | Abklingzeit | Boost-Up | Abklingzeit Boost |
 |---|---|---|---|---|---|---|
-| Speedeffect | Schnelligkeit | 3 (III) | Dash | 60 s | Schnelligkeit VI für 30 s | 120 s |
+| Speedeffect | Schnelligkeit | 3 (III) | Dash | 60 s | Schnelligkeit VI für 60 s | 60 s |
 | Strengtheffect | Stärke | 2 (II) | Kraftring | 60 s | Stärke III für 10 s | 120 s |
 | Hasteeffect | Eile | 5 (V) | Bollwerk | 60 s | 3×3-Abbau für 20 s | 120 s |
 | Fireresistanceeffect | Feuerresistenz | 2 (II) | Kometenhagel | 60 s | Lavaschwimmer für 20 s | 120 s |
 | Healtheffect | Gesundheitsschub | 5 (V) = 30 Herzen | Lebensschild | 60 s | Gesundheitsschub (60 Herzen) für 20 s | 120 s |
-| Jumpboosteffect | Sprungkraft | 4 (IV) | Auto-Mace | 60 s | Sprungkraft VI für 15 s | 120 s |
+| Jumpboosteffect | Sprungkraft | 4 (IV) | Auto-Mace | 60 s | Doppelsprung für 15 s | 120 s |
 | Waterbreathingeffect | Wasseratmung | 3 (III) | Wasserblase | 60 s | Regenmacher für 30 s | 120 s |
 
 ## Effekte im Detail
@@ -47,10 +49,10 @@
 
 - **Dauerwirkung:** Schnelligkeit (Level 1 bis 3)
 - **Spezialangriff ab Level 3**
-- **Spezialangriff – Dash:** Schleudert dich wie ein Riptide-Dreizack 30 Blöcke in Blickrichtung (auch nach oben oder unten), ohne Partikel und Sound. Danach kein Fallschaden.
+- **Spezialangriff – Dash:** Schleudert dich wie ein Riptide-Dreizack 30 Blöcke in Blickrichtung (auch nach oben oder unten), ohne Partikel und Sound – immer gleich weit, egal welche Rüstung du trägst. Danach kein Fallschaden.
 - **Abklingzeit Angriff:** 60 Sekunden
-- **Boost-Up (Schleichen + Rechtsklick):** Schnelligkeit VI für 30 s
-- **Abklingzeit Boost-Up:** 120 Sekunden
+- **Boost-Up (Schleichen + Rechtsklick):** Schnelligkeit VI für 60 s
+- **Abklingzeit Boost-Up:** 60 Sekunden
 - **Item-ID:** `craftedeffects:relic_speed`
 
 | | Links | Mitte | Rechts |
@@ -65,7 +67,7 @@ Zutaten insgesamt: 2× Feuerwerksrakete, 1× Flow-Rüstungsbesatz, 2× Nautiluss
 
 - **Dauerwirkung:** Stärke (Level 1 bis 2)
 - **Spezialangriff ab Level 2**
-- **Spezialangriff – Kraftring:** Ein Ring aus Netherite-Schwertern fliegt von dir nach außen (bis 10 Blöcke). Jedes getroffene Wesen bekommt 3 Herzen Schaden – auch durch volle Netherite-Rüstung.
+- **Spezialangriff – Kraftring:** Ein Ring aus Netherite-Schwertern fliegt von dir nach außen (bis 10 Blöcke). Jedes getroffene Wesen bekommt 5 Herzen Schaden – auch durch volle Netherite-Rüstung.
 - **Abklingzeit Angriff:** 60 Sekunden
 - **Boost-Up (Schleichen + Rechtsklick):** Stärke III für 10 s
 - **Abklingzeit Boost-Up:** 120 Sekunden
@@ -101,9 +103,9 @@ Zutaten insgesamt: 2× Diamant-Spitzhacke, 2× Golderz, 2× Plattenfragment, 1×
 
 - **Dauerwirkung:** Feuerresistenz (Level 1 bis 2)
 - **Spezialangriff ab Level 2**
-- **Spezialangriff – Kometenhagel:** 8 Kometen erscheinen im Ring 10 Blöcke über dir und stürzen herab. Beim Aufprall gibt es eine große Explosion und fließende Lava. Du selbst bekommst keinen Schaden.
+- **Spezialangriff – Kometenhagel:** 8 Kometen erscheinen im Ring 10 Blöcke über dir und stürzen herab. Beim Aufprall gibt es eine große Explosion, alles im Umkreis von 4 Blöcken bekommt zusätzlich 4 Herzen Schaden, und es bleibt fließende Lava. Du selbst bekommst keinen Schaden.
 - **Abklingzeit Angriff:** 60 Sekunden
-- **Boost-Up (Schleichen + Rechtsklick):** Lavaschwimmer für 20 s – Ultraschnell in Lava und Feuer, Feuerresistenz, und jeder Gegner im Umkreis von 5 Blöcken brennt.
+- **Boost-Up (Schleichen + Rechtsklick):** Lavaschwimmer für 20 s – In Lava so schnell wie mit Wasserläufer im Wasser (du steuerst wie beim Laufen, Springen = nach oben), Feuerresistenz, und jeder Gegner im Umkreis von 5 Blöcken brennt.
 - **Abklingzeit Boost-Up:** 120 Sekunden
 - **Item-ID:** `craftedeffects:relic_fire`
 
@@ -119,9 +121,9 @@ Zutaten insgesamt: 2× Feuerkugel, 2× Lohenrute, 2× Witherskelett-Schädel, 1�
 
 - **Dauerwirkung:** Gesundheitsschub (Level 1 bis 5) – Herzen insgesamt je Level: 10 → 16 → 20 → 26 → 30
 - **Spezialangriff ab Level 5**
-- **Spezialangriff – Lebensschild:** Baut 10 Sekunden lang eine geschlossene Kuppel aus Schilden um dich. Darin bekommst du Regeneration III, Sättigung und Sofortheilung. Gegner kommen nicht durch das Schild (sie nehmen dabei keinen Schaden), Schläge und Pfeile prallen ab; am Ende werden alle Gegner 20 Blöcke weggeschleudert.
+- **Spezialangriff – Lebensschild:** Baut 10 Sekunden lang eine geschlossene Kuppel aus Schilden um dich. Darin bekommst du Regeneration III, Sättigung und Sofortheilung. Gegner kommen nicht durch das Schild: Wer es berührt, bekommt 2 Herzen Schaden und wird weggeschleudert. Schläge und Pfeile prallen ab; am Ende werden alle Gegner 20 Blöcke weggeschleudert.
 - **Abklingzeit Angriff:** 60 Sekunden
-- **Boost-Up (Schleichen + Rechtsklick):** Gesundheitsschub (60 Herzen) für 20 s
+- **Boost-Up (Schleichen + Rechtsklick):** Gesundheitsschub (60 Herzen) für 20 s – Läuft er ab, bekommst du kurz Regeneration V (7 s), damit du wieder auf deine 30 Herzen (bzw. dein aktuelles Maximum) heilst.
 - **Abklingzeit Boost-Up:** 120 Sekunden
 - **Item-ID:** `craftedeffects:relic_health`
 
@@ -139,7 +141,7 @@ Zutaten insgesamt: 2× Diamantbrustpanzer, 1× Verzaubertes Buch (Schutz empfohl
 - **Spezialangriff ab Level 4**
 - **Spezialangriff – Auto-Mace:** Schleudert dich 30 Blöcke hoch, dann 5 Sekunden sanfter Fall (am Handy/Tablet mit Fadenkreuz). Schaust du auf einen Gegner, wirst du genau auf ihn gedasht. Mit Mace in der Hotbar gibt es Smash-Schaden nach Fallhöhe, ohne Mace normalen Dash-Schaden. Währenddessen kannst du nicht normal zuschlagen. Kein Fallschaden.
 - **Abklingzeit Angriff:** 60 Sekunden
-- **Boost-Up (Schleichen + Rechtsklick):** Sprungkraft VI für 15 s
+- **Boost-Up (Schleichen + Rechtsklick):** Doppelsprung für 15 s – In der Luft noch einmal springen: einmal springen und in der Luft ein zweites Mal.
 - **Abklingzeit Boost-Up:** 120 Sekunden
 - **Item-ID:** `craftedeffects:relic_jump`
 
@@ -155,7 +157,7 @@ Zutaten insgesamt: 2× Windkugel, 2× Echoscherbe, 2× Hasenpfote, 1× Glasflasc
 
 - **Dauerwirkung:** Wasseratmung (Level 1 bis 3)
 - **Spezialangriff ab Level 3**
-- **Spezialangriff – Wasserblase:** Eine sichtbare Wasserblase umhüllt 10 Sekunden lang den Gegner (auch Spieler), den du anschaust (sonst den nächsten). Er bekommt jede Sekunde 1 Herz Schaden, kann nicht entkommen, nicht schlagen und nicht essen. Du kannst in die Blase hineinschlagen (3 Herzen pro Schlag), bis 13 Blöcke weit.
+- **Spezialangriff – Wasserblase:** Eine sichtbare Wasserblase umhüllt 10 Sekunden lang den Gegner (auch Spieler), den du anschaust (sonst den nächsten). Er bekommt jede Sekunde 2 Herzen Schaden, kann nicht entkommen, nicht schlagen und nicht essen. Du kannst in die Blase hineinschlagen (4 Herzen pro Schlag), bis 13 Blöcke weit.
 - **Abklingzeit Angriff:** 60 Sekunden
 - **Boost-Up (Schleichen + Rechtsklick):** Regenmacher für 30 s – Das Wetter wird auf Regen gestellt.
 - **Abklingzeit Boost-Up:** 120 Sekunden
@@ -240,10 +242,10 @@ Nur Operatoren (auf Realms: Spieler mit Operator-Rechten) können diese Befehle 
 | Befehlswert | Angriff | Wirkung |
 |---|---|---|
 | `none` | Kein Angriff | Rechtsklick macht nichts. |
-| `dash` | Dash | Schleudert dich wie ein Riptide-Dreizack 30 Blöcke in Blickrichtung (auch nach oben oder unten), ohne Partikel und Sound. Danach kein Fallschaden. |
-| `ring` | Kraftring | Ein Ring aus Netherite-Schwertern fliegt von dir nach außen (bis 10 Blöcke). Jedes getroffene Wesen bekommt 3 Herzen Schaden – auch durch volle Netherite-Rüstung. |
+| `dash` | Dash | Schleudert dich wie ein Riptide-Dreizack 30 Blöcke in Blickrichtung (auch nach oben oder unten), ohne Partikel und Sound – immer gleich weit, egal welche Rüstung du trägst. Danach kein Fallschaden. |
+| `ring` | Kraftring | Ein Ring aus Netherite-Schwertern fliegt von dir nach außen (bis 10 Blöcke). Jedes getroffene Wesen bekommt 5 Herzen Schaden – auch durch volle Netherite-Rüstung. |
 | `fortress` | Bollwerk | 3 Sekunden Resistenz V (unverwundbar) und Langsamkeit. Eine Explosion so stark wie ein Endkristall (ohne Feuer) schleudert Gegner weg und zerstört Blöcke – sogar Obsidian und Bedrock. Du selbst bekommst keinen Schaden. |
-| `comets` | Kometenhagel | 8 Kometen erscheinen im Ring 10 Blöcke über dir und stürzen herab. Beim Aufprall gibt es eine große Explosion und fließende Lava. Du selbst bekommst keinen Schaden. |
-| `aegis` | Lebensschild | Baut 10 Sekunden lang eine geschlossene Kuppel aus Schilden um dich. Darin bekommst du Regeneration III, Sättigung und Sofortheilung. Gegner kommen nicht durch das Schild (sie nehmen dabei keinen Schaden), Schläge und Pfeile prallen ab; am Ende werden alle Gegner 20 Blöcke weggeschleudert. |
+| `comets` | Kometenhagel | 8 Kometen erscheinen im Ring 10 Blöcke über dir und stürzen herab. Beim Aufprall gibt es eine große Explosion, alles im Umkreis von 4 Blöcken bekommt zusätzlich 4 Herzen Schaden, und es bleibt fließende Lava. Du selbst bekommst keinen Schaden. |
+| `aegis` | Lebensschild | Baut 10 Sekunden lang eine geschlossene Kuppel aus Schilden um dich. Darin bekommst du Regeneration III, Sättigung und Sofortheilung. Gegner kommen nicht durch das Schild: Wer es berührt, bekommt 2 Herzen Schaden und wird weggeschleudert. Schläge und Pfeile prallen ab; am Ende werden alle Gegner 20 Blöcke weggeschleudert. |
 | `automace` | Auto-Mace | Schleudert dich 30 Blöcke hoch, dann 5 Sekunden sanfter Fall (am Handy/Tablet mit Fadenkreuz). Schaust du auf einen Gegner, wirst du genau auf ihn gedasht. Mit Mace in der Hotbar gibt es Smash-Schaden nach Fallhöhe, ohne Mace normalen Dash-Schaden. Währenddessen kannst du nicht normal zuschlagen. Kein Fallschaden. |
-| `bubble` | Wasserblase | Eine sichtbare Wasserblase umhüllt 10 Sekunden lang den Gegner (auch Spieler), den du anschaust (sonst den nächsten). Er bekommt jede Sekunde 1 Herz Schaden, kann nicht entkommen, nicht schlagen und nicht essen. Du kannst in die Blase hineinschlagen (3 Herzen pro Schlag), bis 13 Blöcke weit. |
+| `bubble` | Wasserblase | Eine sichtbare Wasserblase umhüllt 10 Sekunden lang den Gegner (auch Spieler), den du anschaust (sonst den nächsten). Er bekommt jede Sekunde 2 Herzen Schaden, kann nicht entkommen, nicht schlagen und nicht essen. Du kannst in die Blase hineinschlagen (4 Herzen pro Schlag), bis 13 Blöcke weit. |

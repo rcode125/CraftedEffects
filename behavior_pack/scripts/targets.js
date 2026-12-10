@@ -65,3 +65,22 @@ export function lookedAtOrNearest(player, maxDistance, radius) {
   }
   return best;
 }
+
+const ARMOR_SLOTS = ["Head", "Chest", "Legs", "Feet"];
+
+/**
+ * Factor that cancels the knockback resistance of the armour (each netherite piece: 10 %), so
+ * applyKnockback moves the player the same distance whatever they wear.
+ */
+export function knockbackScale(entity) {
+  let resistance = 0;
+  try {
+    const equippable = entity.getComponent("minecraft:equippable");
+    for (const slot of ARMOR_SLOTS) {
+      if (equippable?.getEquipment(slot)?.typeId?.startsWith("minecraft:netherite_")) resistance += 0.1;
+    }
+  } catch {
+    // No armour readable - no correction.
+  }
+  return 1 / (1 - Math.min(0.9, resistance));
+}

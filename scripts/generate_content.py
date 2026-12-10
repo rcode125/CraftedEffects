@@ -22,7 +22,7 @@ ART_DIR = ROOT / "art" / "items"  # hand-drawn textures (e.g. from the Pixelstat
 NAMESPACE = "craftedeffects"
 ITEM_FORMAT = "1.21.90"
 RECIPE_FORMAT = "1.20.10"
-CONFIG_VERSION = 9  # bump when the relic table changes; old world settings are migrated (levels kept). 6 = cooldown-bar version
+CONFIG_VERSION = 10  # bump when the relic table changes; old world settings are migrated (levels kept). 6 = cooldown-bar version
 
 # Item ids used in recipes -> German name (for EFFEKTE.md)
 ITEM_NAMES = {
@@ -94,12 +94,12 @@ ATTACKS = {
     "dash": (
         "Dash",
         "Schleudert dich wie ein Riptide-Dreizack 30 Blöcke in Blickrichtung (auch nach oben oder unten), "
-        "ohne Partikel und Sound. Danach kein Fallschaden.",
+        "ohne Partikel und Sound – immer gleich weit, egal welche Rüstung du trägst. Danach kein Fallschaden.",
     ),
     "ring": (
         "Kraftring",
         "Ein Ring aus Netherite-Schwertern fliegt von dir nach außen (bis 10 Blöcke). Jedes getroffene Wesen "
-        "bekommt 3 Herzen Schaden – auch durch volle Netherite-Rüstung.",
+        "bekommt 5 Herzen Schaden – auch durch volle Netherite-Rüstung.",
     ),
     "fortress": (
         "Bollwerk",
@@ -109,13 +109,15 @@ ATTACKS = {
     "comets": (
         "Kometenhagel",
         "8 Kometen erscheinen im Ring 10 Blöcke über dir und stürzen herab. Beim Aufprall gibt es eine große "
-        "Explosion und fließende Lava. Du selbst bekommst keinen Schaden.",
+        "Explosion, alles im Umkreis von 4 Blöcken bekommt zusätzlich 4 Herzen Schaden, und es bleibt fließende Lava. "
+        "Du selbst bekommst keinen Schaden.",
     ),
     "aegis": (
         "Lebensschild",
         "Baut 10 Sekunden lang eine geschlossene Kuppel aus Schilden um dich. Darin bekommst du "
-        "Regeneration III, Sättigung und Sofortheilung. Gegner kommen nicht durch das Schild (sie nehmen dabei "
-        "keinen Schaden), Schläge und Pfeile prallen ab; am Ende werden alle Gegner 20 Blöcke weggeschleudert.",
+        "Regeneration III, Sättigung und Sofortheilung. Gegner kommen nicht durch das Schild: Wer es berührt, "
+        "bekommt 2 Herzen Schaden und wird weggeschleudert. Schläge und Pfeile prallen ab; am Ende werden alle "
+        "Gegner 20 Blöcke weggeschleudert.",
     ),
     "automace": (
         "Auto-Mace",
@@ -126,8 +128,8 @@ ATTACKS = {
     "bubble": (
         "Wasserblase",
         "Eine sichtbare Wasserblase umhüllt 10 Sekunden lang den Gegner (auch Spieler), den du anschaust (sonst den "
-        "nächsten). Er bekommt jede Sekunde 1 Herz Schaden, kann nicht entkommen, nicht schlagen und nicht essen. "
-        "Du kannst in die Blase hineinschlagen (3 Herzen pro Schlag), bis 13 Blöcke weit.",
+        "nächsten). Er bekommt jede Sekunde 2 Herzen Schaden, kann nicht entkommen, nicht schlagen und nicht essen. "
+        "Du kannst in die Blase hineinschlagen (4 Herzen pro Schlag), bis 13 Blöcke weit.",
     ),
 }
 
@@ -135,10 +137,12 @@ ATTACKS = {
 BOOSTS = {
     "none": ("Kein Boost", "Schleichen + Rechtsklick macht nichts."),
     "effect": ("Wirkungs-Boost", "Gibt kurz eine sehr starke Wirkung."),
+    "doublejump": ("Doppelsprung", "In der Luft noch einmal springen: einmal springen und in der Luft ein zweites Mal."),
     "vein": ("3×3-Abbau", "Jeder abgebaute Block baut die 3×3-Fläche um ihn mit ab (nicht Bedrock)."),
     "lava": (
         "Lavaschwimmer",
-        "Ultraschnell in Lava und Feuer, Feuerresistenz, und jeder Gegner im Umkreis von 5 Blöcken brennt.",
+        "In Lava so schnell wie mit Wasserläufer im Wasser (du steuerst wie beim Laufen, Springen = nach oben), "
+        "Feuerresistenz, und jeder Gegner im Umkreis von 5 Blöcken brennt.",
     ),
     "rain": ("Regenmacher", "Das Wetter wird auf Regen gestellt."),
 }
@@ -152,7 +156,7 @@ RELICS = [
     {
         "key": "speed", "name": "Speedeffect", "effect": "speed", "max_level": 3,
         "attack": "dash", "cooldown": 60, "colour": (90, 230, 230),
-        "boost": {"type": "effect", "effect": "speed", "amplifier": 5, "duration": 30, "cooldown": 120},
+        "boost": {"type": "effect", "effect": "speed", "amplifier": 5, "duration": 60, "cooldown": 60},
         "pattern": ["RFR", "NBN", "LTL"],
         "ingredients": {
             "R": "minecraft:firework_rocket", "F": "minecraft:flow_armor_trim_smithing_template",
@@ -208,7 +212,7 @@ RELICS = [
     {
         "key": "jump", "name": "Jumpboosteffect", "effect": "jump_boost", "max_level": 4,
         "attack": "automace", "cooldown": 60, "colour": (120, 200, 255),
-        "boost": {"type": "effect", "effect": "jump_boost", "amplifier": 5, "duration": 15, "cooldown": 120},
+        "boost": {"type": "doublejump", "duration": 15, "cooldown": 120},
         "pattern": ["WEW", "RBR", "DED"],
         "ingredients": {
             "W": "minecraft:wind_charge", "E": "minecraft:echo_shard", "R": "minecraft:rabbit_foot",
@@ -447,36 +451,55 @@ SHIELD_W, SHIELD_H = 12, 22  # one vanilla shield face on the 64x64 shield textu
 
 
 def shield_dome_geometry():
-    """A closed half sphere of vanilla shields, laid in offset rows like bricks (no gaps)."""
+    """A closed half sphere of vanilla shields, laid in offset rows like bricks (no gaps).
+
+    Four rows of tilted shields form the wall; the hole on top is closed by a flat lid of two shields
+    lying side by side. Nothing lies flat on top of something else, so no two faces share a plane and
+    the top never flickers (the old version stacked a fifth row and two crossed caps there).
+    """
     import math
     bones = [{"name": "root", "pivot": [0, 0, 0]}]
     row_step = 21  # degrees per row; a 22-pixel shield covers ~22.5 degrees at this radius, so rows overlap
-    row = 0
+    elevations = (0, 21, 42, 63)
     index = 0
 
-    def shield(pitch, yaw, width=SHIELD_W, height=SHIELD_H, uv=(0, 0), lift=0.0):
+    def shield(pitch, yaw, row):
         nonlocal index
+        # Each row sits a little further out than the one below, like roof tiles: where two rows
+        # overlap, the upper one is always clearly in front.
+        lift = row * 0.35
         bones.append({
             "name": f"shield{index}", "parent": "root", "pivot": [0, 12, 0], "rotation": [-pitch, round(yaw, 2), 0],
-            "cubes": [{"origin": [-width / 2, 12 - height / 2, -DOME_RADIUS - 1 - lift], "size": [width, height, 1],
-                       "uv": list(uv)}],
+            "cubes": [{"origin": [-SHIELD_W / 2, 12 - SHIELD_H / 2, -DOME_RADIUS - 1 - lift],
+                       "size": [SHIELD_W, SHIELD_H, 1], "uv": [0, 0]}],
         })
         index += 1
 
-    # Rows at 0, 21, 42 and 63 degrees, the top row at 75 so it ends just below the top (~86 degrees)
-    # instead of reaching over it and crossing the shields of the other side.
-    for elevation in (0, 21, 42, 63, 75):
+    for row, elevation in enumerate(elevations):
         lower = max(0, elevation - row_step / 2)  # the widest part of this row decides how many shields it needs
         circumference = 2 * math.pi * DOME_RADIUS * math.cos(math.radians(lower))
         count = math.ceil(circumference / (SHIELD_W * 0.92))
         offset = 180 / count if row % 2 else 0  # every second row shifted by half a shield, like bricks
         for i in range(count):
-            shield(elevation, 360 * i / count + offset)
-        row += 1
-    # The cap closes the small hole in the middle: the centre of a shield (with its boss), lying flat on
-    # top, a second one turned by 45 degrees and lifted a little so the two never flicker into each other.
-    shield(90, 0, 12, 12, uv=(0, 5))
-    shield(90, 45, 12, 12, uv=(0, 5), lift=0.2)
+            shield(elevation, 360 * i / count + offset, row)
+
+    # The lid: the inner top edge of the last row lies ~16 pixels from the axis. Two flat shields
+    # (each 17 x 34 pixels, showing the 12 x 22 shield face) lie side by side over that hole, low
+    # enough that their corners stay under the last row and only the middle shows from outside.
+    top = elevations[-1]
+    edge_angle = math.radians(top)
+    reach = (DOME_RADIUS + 1) * math.cos(edge_angle) - (SHIELD_H / 2) * math.sin(edge_angle)  # ~16 px
+    half = math.ceil(reach) + 1
+    corner = half * math.sqrt(2)
+    # Height of the last row's inner face above the pivot at the lid's corner distance.
+    lid_y = 12 + ((DOME_RADIUS + 1) - corner * math.cos(edge_angle)) / math.sin(edge_angle) - 0.5
+    face = {"uv": [1, 1], "uv_size": [SHIELD_W, SHIELD_H]}
+    for side in (-1, 1):
+        bones.append({
+            "name": f"lid{side + 1}", "parent": "root", "pivot": [0, 0, 0],
+            "cubes": [{"origin": [0 if side > 0 else -half, round(lid_y, 2), -half], "size": [half, 0, 2 * half],
+                       "uv": {"up": face, "down": face}}],
+        })
     return geometry_file("geometry.craftedeffects.shield_dome", 64, 64, bones, bounds=(10, 7))
 
 
@@ -833,6 +856,10 @@ def generate_guide():
         "",
         "Über der Hotbar stehen die Abklingzeiten von Angriff und Boost getrennt.",
         "",
+        "**Chat:** Für alle sichtbar ist nur, wenn ein Effekt **gecraftet**, **zerstört/verloren** oder **wieder craftbar** "
+        "wird. Alles andere (z. B. „Spezialangriff ist wieder bereit“, „Boost-Up ist wieder bereit“) sieht nur der "
+        "Spieler, den es betrifft.",
+        "",
         "### Verlust",
         "",
         "- Effekte **verbrennen nicht und explodieren nicht** (Lava, Feuer, Kaktus, TNT, Blitz). Nur das **Void** zerstört einen Effekt sofort.",
@@ -863,6 +890,9 @@ def generate_guide():
         boost_line = f"- **Boost-Up (Schleichen + Rechtsklick):** {boost_text(r)}"
         if boost["type"] != "effect":
             boost_line += f" – {BOOSTS[boost['type']][1]}"
+        elif boost["effect"] == "health_boost":
+            boost_line += (" – Läuft er ab, bekommst du kurz Regeneration V (7 s), damit du wieder auf deine "
+                           f"{hearts(r, r['max_level'])} Herzen (bzw. dein aktuelles Maximum) heilst.")
         lines += [
             f"### {r['name']}",
             "",

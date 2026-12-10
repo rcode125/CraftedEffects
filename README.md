@@ -20,27 +20,27 @@ Add-on für Minecraft **Bedrock Edition 26.3**, für **normale Welten und Realms
 ## Installation – normale Welt
 
 1. Alte Versionen (Eternal Elixir, 9x Mace) in der Welt deaktivieren und unter *Einstellungen → Speicher* löschen.
-2. Die heruntergeladene `CraftedEffects-<version>.mcaddon` öffnen (oder selbst gebaut: `build/CraftedEffects-7.0.0.mcaddon`); Minecraft importiert beide Packs.
-3. Welt bearbeiten → **Verhaltenspakete**: *CraftedEffects Behavior Pack v7.0.0* aktivieren (das Ressourcenpaket wird automatisch mit aktiviert).
+2. Die heruntergeladene `CraftedEffects-<version>.mcaddon` öffnen (oder selbst gebaut: `build/CraftedEffects-8.0.0.mcaddon`); Minecraft importiert beide Packs.
+3. Welt bearbeiten → **Verhaltenspakete**: *CraftedEffects Behavior Pack v8.0.0* aktivieren (das Ressourcenpaket wird automatisch mit aktiviert).
 4. Es werden **keine Experimente** und **keine Cheats** benötigt.
 
 ## Installation – Realm
 
 1. Das `.mcaddon` wie oben importieren.
-2. *Realm bearbeiten → Verhaltenspakete* → *CraftedEffects Behavior Pack v7.0.0* aktivieren und bestätigen. Alternativ: das Add-on in einer lokalen Welt aktivieren und diese über *Welt ersetzen* hochladen.
+2. *Realm bearbeiten → Verhaltenspakete* → *CraftedEffects Behavior Pack v8.0.0* aktivieren und bestätigen. Alternativ: das Add-on in einer lokalen Welt aktivieren und diese über *Welt ersetzen* hochladen.
 3. Admin-Befehle funktionieren für Spieler mit **Operator**-Rechten (Realm-Einstellungen → Mitglieder → Operator).
 
 ## Kurzüberblick
 
 | Effekt | Effekt (max. Level) | Spezialangriff | Abkl. | Boost-Up (Schleichen + Klick) | Abkl. |
 |---|---|---|---|---|---|
-| Speedeffect | Schnelligkeit (3) | Dash 30 Blöcke wie ein Riptide-Dreizack | 60 s | Schnelligkeit VI, 30 s | 120 s |
-| Strengtheffect | Stärke (2) | Ring aus Netherite-Schwertern, 3 Herzen Schaden (auch durch Netherite) | 60 s | Stärke III, 10 s | 120 s |
+| Speedeffect | Schnelligkeit (3) | Dash 30 Blöcke wie ein Riptide-Dreizack (gleich weit in jeder Rüstung) | 60 s | Schnelligkeit VI, 60 s | 60 s |
+| Strengtheffect | Stärke (2) | Ring aus Netherite-Schwertern, 5 Herzen Schaden (auch durch Netherite) | 60 s | Stärke III, 10 s | 120 s |
 | Hasteeffect | Eile (5) | Bollwerk: 3 s unverwundbar + Explosion wie ein Endkristall (zerstört auch Obsidian und Bedrock) | 60 s | 3×3-Abbau, 20 s | 120 s |
-| Fireresistanceeffect | Feuerresistenz (2) | Kometenhagel: 8 Kometen, große Explosionen, fließende Lava | 60 s | Ultraschnell in Lava/Feuer, Gegner im 5-Block-Umkreis brennen, 20 s | 120 s |
-| Healtheffect | Gesundheitsschub (5 = 30 Herzen) | Lebensschild: geschlossene Kuppel aus Schilden für 10 s, Gegner kommen nicht durch (ohne Schaden), Regeneration III, am Ende fliegen Gegner 20 Blöcke weg | 60 s | 60 Herzen, 20 s | 120 s |
-| Jumpboosteffect | Sprungkraft (4) | Auto-Mace: 30 Blöcke hoch, schneller Dash aufs Ziel (wie Riptide), Smash nach Fallhöhe – auch ohne Mace | 60 s | Sprungkraft VI, 15 s | 120 s |
-| Waterbreathingeffect | Wasseratmung (3) | Wasserblase: sichtbare Blase hält Gegner und Spieler 10 s fest, macht Schaden, du kannst hineinschlagen | 60 s | Regen, 30 s | 120 s |
+| Fireresistanceeffect | Feuerresistenz (2) | Kometenhagel: 8 Kometen, große Explosionen + 4 Herzen Extraschaden, fließende Lava | 60 s | In Lava schnell wie mit Wasserläufer (mit den Laufen-Tasten steuern), Gegner im 5-Block-Umkreis brennen, 20 s | 120 s |
+| Healtheffect | Gesundheitsschub (5 = 30 Herzen) | Lebensschild: geschlossene Kuppel aus Schilden für 10 s, wer sie berührt, bekommt 2 Herzen Schaden und wird weggeschleudert, Regeneration III, am Ende fliegen Gegner 20 Blöcke weg | 60 s | 60 Herzen, 20 s, danach kurz Regeneration V | 120 s |
+| Jumpboosteffect | Sprungkraft (4) | Auto-Mace: 30 Blöcke hoch, schneller Dash aufs Ziel (wie Riptide), Smash nach Fallhöhe – auch ohne Mace | 60 s | Doppelsprung (in der Luft noch einmal springen), 15 s | 120 s |
+| Waterbreathingeffect | Wasseratmung (3) | Wasserblase: sichtbare Blase hält Gegner und Spieler 10 s fest, 2 Herzen Schaden pro Sekunde, du kannst hineinschlagen (4 Herzen) | 60 s | Regen, 30 s | 120 s |
 
 Die genauen Rezepte stehen in [EFFEKTE.md](EFFEKTE.md). Der **Spezialangriff** wird erst freigeschaltet, wenn der Effekt sein **Maximallevel** erreicht hat (Zahl in Klammern); der **Boost-Up** geht ab Level 1. Beim Gesundheitsschub steigen die Herzen pro Level: 10 → 16 → 20 → 26 → 30 (Gesundheitsschub geht nur in 2-Herz-Schritten).
 
@@ -69,7 +69,7 @@ Diadem in die Hand, **Rechtsklick** → dein Effekt (irgendwo im Inventar, in de
 
 ## Chat-Meldungen
 
-Im Chat steht nur noch, wenn ein Effekt **erschaffen** oder **zerstört/freigegeben** wurde, wenn ein Spezialangriff **freigeschaltet** wurde oder wenn die **Abklingzeit** eines Spezialangriffs oder Boost-Ups **abgelaufen** ist. Alles andere (Angriffe, Boosts, An/Aus, Diadem-Level, Stealing) erscheint nur kurz über der Hotbar.
+**Für alle sichtbar** steht im Chat nur, wenn ein Effekt **gecraftet**, **zerstört/verloren** oder **wieder craftbar** wurde. Nur **für dich selbst** steht im Chat, wenn dein Spezialangriff **freigeschaltet** wurde oder die **Abklingzeit** deines Spezialangriffs oder Boost-Ups **abgelaufen** ist. Alles andere (Angriffe, Boosts, An/Aus, Diadem-Level, Stealing) erscheint nur kurz über der Hotbar.
 - Notfalls gibt ein Admin einen Effekt mit `/ce:free <effekt>` frei, z. B. `/ce:free speed`.
 
 ## Auto-Mace
@@ -147,7 +147,7 @@ Die GameTests in `tests/` laufen mit [bds-runner](https://github.com/bedrock-cor
 cd tests
 npm install        # einmalig
 npm test           # baut das Add-on, lädt den Server (einmalig ca. 100 MB) und führt alle Tests aus
-npm run test:inspect   # wie oben, danach bleibt der Server offen: im Spiel mit 127.0.0.1:19140 verbinden
+npm run test:inspect   # wie oben, danach bleibt der Server offen: im Spiel mit 128.0.0.1:19140 verbinden
 ```
 
 Schlägt der automatische Download fehl (Firewall/Proxy), die Server-ZIP für Linux im Browser laden ([bedrock-server-1.26.30.5.zip](https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-1.26.30.5.zip); mit dem Download akzeptierst du die Minecraft-EULA) und einmalig einspielen:
