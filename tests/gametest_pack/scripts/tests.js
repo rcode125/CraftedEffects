@@ -271,12 +271,13 @@ test("health_shield_and_level_reset_after_loss", 900, async (gameTest) => {
   const pigBefore = health(pig);
   player.useItemInSlot(0);
   await gameTest.idle(5);
-  // The pig stood inside the dome: it is set just outside the wall, not thrown away, and not hurt.
+  // The pig stood inside the dome: touching the shield hurts it and throws it away from the wall.
   const pigAfter = flatDistance(pig.location, player.location);
-  console.warn(`[CE-TEST] Schwein nach Schildstart: ${pigAfter.toFixed(1)} Blöcke entfernt`);
-  gameTest.assert(pigAfter >= 3.5 && pigAfter < 6, `Schwein steht ${pigAfter.toFixed(1)} Blöcke entfernt statt direkt vor der Wand`);
-  // It cannot get back in.
-  for (let tick = 0; tick < 30; tick++) {
+  console.warn(`[CE-TEST] Schwein nach Schildstart: ${pigAfter.toFixed(1)} Blöcke entfernt, ${pigBefore} -> ${health(pig)} HP`);
+  gameTest.assert(pigAfter >= 3.5, `Schwein steht ${pigAfter.toFixed(1)} Blöcke entfernt, also noch in der Kuppel`);
+  gameTest.assert(health(pig) < pigBefore, `Schwein hat bei Berührung des Schilds keinen Schaden genommen (${pigBefore} HP)`);
+  // It cannot get back in (it may die trying: every touch hurts).
+  for (let tick = 0; tick < 30 && pig.isValid; tick++) {
     try {
       pig.teleport({ x: player.location.x + 1.5, y: pig.location.y, z: player.location.z }); // tries to get in
     } catch {
@@ -284,9 +285,10 @@ test("health_shield_and_level_reset_after_loss", 900, async (gameTest) => {
     }
     await gameTest.idle(1);
   }
-  const pigInside = flatDistance(pig.location, player.location);
-  gameTest.assert(pigInside >= 3.5, `Schwein ist durch das Schild gekommen (${pigInside.toFixed(1)} Blöcke)`);
-  gameTest.assert(health(pig) === pigBefore, `Schwein hat am Schild Schaden genommen (${pigBefore} -> ${health(pig)})`);
+  if (pig.isValid) {
+    const pigInside = flatDistance(pig.location, player.location);
+    gameTest.assert(pigInside >= 3.5, `Schwein ist durch das Schild gekommen (${pigInside.toFixed(1)} Blöcke)`);
+  }
   gameTest.assert(health(player) > hurt, `Lebensschild hat nicht geheilt (${hurt} -> ${health(player)} HP)`);
   // Still there after 8 s (it lasts 10 s).
   await gameTest.idle(125);
