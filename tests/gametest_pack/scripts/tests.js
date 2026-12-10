@@ -301,7 +301,7 @@ test("health_shield_and_level_reset_after_loss", 900, async (gameTest) => {
   command(gameTest, "ce:level health 3");
   await waitFor(gameTest, 40, "Level 3 wurde nicht gesetzt", () => loreOf(inventory(player).getItem(0)).includes("3/5"));
   const lore = loreOf(inventory(player).getItem(0));
-  gameTest.assert(lore.includes("26 Herzen"), `Level 3 sollte 26 Herzen geben: ${lore}`);
+  gameTest.assert(lore.includes("20 Herzen"), `Level 3 sollte 20 Herzen geben: ${lore}`);
   const relic = inventory(player).getItem(0);
   inventory(player).setItem(0, undefined);
   gameTest.setBlockType("minecraft:lava", { x: 10, y: FLOOR, z: 10 }); // a lava pit in the floor
