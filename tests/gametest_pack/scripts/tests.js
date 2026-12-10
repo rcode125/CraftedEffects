@@ -277,7 +277,8 @@ test("health_shield_and_level_reset_after_loss", 900, async (gameTest) => {
   gameTest.assert(pigAfter >= 3.5, `Schwein steht ${pigAfter.toFixed(1)} Blöcke entfernt, also noch in der Kuppel`);
   gameTest.assert(health(pig) < pigBefore, `Schwein hat bei Berührung des Schilds keinen Schaden genommen (${pigBefore} HP)`);
   // It cannot get back in (it may die trying: every touch hurts).
-  for (let tick = 0; tick < 30 && pig.isValid; tick++) {
+  const pigAlive = () => pig.isValid && health(pig) > 0;
+  for (let tick = 0; tick < 30 && pigAlive(); tick++) {
     try {
       pig.teleport({ x: player.location.x + 1.5, y: pig.location.y, z: player.location.z }); // tries to get in
     } catch {
@@ -285,7 +286,7 @@ test("health_shield_and_level_reset_after_loss", 900, async (gameTest) => {
     }
     await gameTest.idle(1);
   }
-  if (pig.isValid) {
+  if (pigAlive()) {
     const pigInside = flatDistance(pig.location, player.location);
     gameTest.assert(pigInside >= 3.5, `Schwein ist durch das Schild gekommen (${pigInside.toFixed(1)} Blöcke)`);
   }
