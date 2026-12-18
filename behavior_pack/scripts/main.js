@@ -10,7 +10,9 @@ import { registerCommands } from "./commands.js";
 import { onDiademUse } from "./diadem.js";
 import { setupProtection } from "./protection.js";
 import { drinkStealing, setupStealing } from "./stealing.js";
-import { setupBrewing } from "./brewing.js";
+import { setupCombat } from "./combat.js";
+import { setupFireAspect } from "./fireaspect.js";
+import { hasDragonEgg } from "./dragonegg.js";
 
 const RELIC_COMPONENT = "craftedeffects:relic";
 const DIADEM_COMPONENT = "craftedeffects:diadem";
@@ -52,7 +54,8 @@ setupAutoMace();
 setupFx();
 setupWater();
 setupStealing();
-setupBrewing();
+setupCombat();
+setupFireAspect();
 
 const activeRelics = new Map(); // player id -> relic keys currently carried
 let reportedUnreadable = false;
@@ -79,7 +82,7 @@ system.runInterval(() => {
   for (const player of world.getAllPlayers()) {
     if (!player) continue;
     try {
-      applyRelicEffects(player, activeRelics.get(player.id) ?? []);
+      applyRelicEffects(player, activeRelics.get(player.id) ?? [], hasDragonEgg(player));
     } catch {
       // Player is dead or still loading; the next run catches up.
     }

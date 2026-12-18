@@ -26,6 +26,9 @@
     "craftedeffects_diadem": {
       "textures": "textures/items/diadem"
     },
+    "craftedeffects_amethyst_bottle": {
+      "textures": "textures/items/amethyst_bottle"
+    },
     "craftedeffects_stealing": {
       "textures": "textures/items/stealing"
     }

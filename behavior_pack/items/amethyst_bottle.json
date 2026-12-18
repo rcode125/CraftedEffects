@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "craftedeffects:amethyst_bottle",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.craftedeffects:amethyst_bottle.name"
+      },
+      "minecraft:icon": {
+        "textures": {
+          "default": "craftedeffects_amethyst_bottle"
+        }
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:rarity": "epic"
+    }
+  }
+}

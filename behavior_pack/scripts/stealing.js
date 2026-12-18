@@ -1,10 +1,11 @@
 import { system, world } from "@minecraft/server";
 import { DATA } from "./data.js";
+import { hasDragonEgg } from "./dragonegg.js";
 
-// Stealing bottle (Ominous Bottle + Amethyst Shard). Drinking it gives the player a few minutes
-// of Stealing (2-6 min, depending on the level of the Ominous Bottle). Killing a player with an
-// effect during that time steals the effect (registry.js) and uses the Stealing up.
-// The time only runs while the player is online and ends when the player dies.
+// Stealing bottle (Amethysed Bottle + 2-4 spider eyes). Drinking it gives the player 1-3 minutes
+// of Stealing (more spider eyes = longer). Killing a player with an effect during that time steals
+// the effect (registry.js) and uses the Stealing up. The time only runs while the player is online
+// and ends when the player dies. Carrying the dragon egg means Stealing the whole time.
 
 const PROPERTY = "ce:stealing_ticks"; // remaining Stealing time in ticks
 const STEP_TICKS = 20;
@@ -20,7 +21,15 @@ function ticksLeft(player) {
 }
 
 export function hasStealing(player) {
-  return ticksLeft(player) > 0;
+  return ticksLeft(player) > 0 || hasDragonEgg(player);
+}
+
+function showParticles(player) {
+  try {
+    player.dimension.spawnParticle(STEALING_PARTICLE, { ...player.location, y: player.location.y + 1 });
+  } catch {
+    // Not important.
+  }
 }
 
 export function endStealing(player) {
@@ -52,15 +61,14 @@ export function setupStealing() {
       if (!player) continue;
       try {
         const left = ticksLeft(player);
-        if (left <= 0) continue;
+        if (left <= 0) {
+          if (hasDragonEgg(player)) showParticles(player);
+          continue;
+        }
         const next = left - STEP_TICKS;
         if (next > 0) {
           player.setDynamicProperty(PROPERTY, next);
-          try {
-            player.dimension.spawnParticle(STEALING_PARTICLE,{ ...player.location, y: player.location.y + 1 });
-          } catch {
-            // Not important.
-          }
+          showParticles(player);
         } else {
           endStealing(player);
           player.onScreenDisplay.setActionBar("§7Dein Stealing ist abgelaufen.");

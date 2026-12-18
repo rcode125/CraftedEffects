@@ -87,6 +87,14 @@ export function amplifierFor(key) {
   return Math.max(0, Math.min(254, relic.level - 1));
 }
 
+/** Effect amplifier of a relic at level 1, whatever its current level (used for the dragon egg). */
+export function levelOneAmplifier(key) {
+  const relic = relicConfig(key);
+  const steps = DATA.relics[key].amplifiers;
+  if (steps && relic.effect === DATA.relics[key].effect) return steps[0];
+  return 0;
+}
+
 export function roman(number) {
   let rest = number;
   let out = "";

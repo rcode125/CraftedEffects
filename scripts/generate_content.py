@@ -59,6 +59,7 @@ ITEM_NAMES = {
     "minecraft:totem_of_undying": "Totem der Unsterblichkeit",
     "minecraft:ominous_bottle": "Unheilvolle Flasche",
     "minecraft:amethyst_shard": "Amethystscherbe",
+    "minecraft:spider_eye": "Spinnenauge",
     "minecraft:wind_charge": "Windkugel",
     "minecraft:echo_shard": "Echoscherbe",
     "minecraft:rabbit_foot": "Hasenpfote",
@@ -233,15 +234,17 @@ RELICS = [
     },
 ]
 
-# Stealing bottle: brewed from an Ominous Bottle + Amethyst Shard. Drinking it lets you steal the effect of
-# the next player you kill. The brewing stand cannot tell the Ominous Bottle levels apart, so there is one
-# bottle with one duration.
-STEALING = {"name": "Stealing", "minutes": [4], "drink_seconds": 1.6}
+# Stealing bottle: a water bottle + Amethyst Shard in the brewing stand gives an Amethysed Bottle; the
+# Amethysed Bottle + spider eyes at the crafting table give the Stealing bottle. More spider eyes = longer
+# Stealing ("spider_eyes"[i] eyes -> "minutes"[i] minutes). Drinking it lets you steal the effect of the
+# next player you kill.
+STEALING = {"name": "Stealing", "minutes": [1, 2, 3], "spider_eyes": [2, 3, 4], "drink_seconds": 1.6}
+AMETHYST_BOTTLE = {"id": "amethyst_bottle", "name": "Amethysed Bottle"}
 ROMAN = ["I", "II", "III", "IV", "V"]
 
 
 def stealing_id(level):
-    """Item name of the Stealing bottle made from an Ominous Bottle of this level (1-5)."""
+    """Item name of the Stealing bottle of this length (1 = shortest)."""
     return f"stealing_{level}"
 
 DIADEM = {
@@ -355,11 +358,11 @@ def diadem_texture():
     return png_bytes(pixels)
 
 
-def stealing_texture():
+def stealing_texture(liquid_colours=((150, 30, 70, 255), (200, 70, 120, 255), (80, 10, 45, 255))):
     """Bottle with a dark red-purple potion and an amethyst stopper (placeholder until the Pixelstation one exists)."""
     clear = (0, 0, 0, 0)
     glass, glass_light = (40, 30, 50, 255), (200, 200, 220, 255)
-    liquid, liquid_light, liquid_dark = (150, 30, 70, 255), (200, 70, 120, 255), (80, 10, 45, 255)
+    liquid, liquid_light, liquid_dark = liquid_colours
     stopper, stopper_dark = (170, 110, 230, 255), (110, 60, 170, 255)
     pixels = [[clear] * 16 for _ in range(16)]
     for y in range(2, 5):  # stopper
@@ -380,6 +383,11 @@ def stealing_texture():
         pixels[15][x] = glass
     pixels[10][10], pixels[11][10] = glass_light, glass_light  # shine
     return png_bytes(pixels)
+
+
+def amethyst_bottle_texture():
+    """The same bottle with a light amethyst-purple liquid."""
+    return stealing_texture(((160, 100, 220, 255), (210, 170, 245, 255), (100, 55, 160, 255)))
 
 
 # ---------------------------------------------------------------- effect entities
@@ -503,47 +511,55 @@ def shield_dome_geometry():
     return geometry_file("geometry.craftedeffects.shield_dome", 64, 64, bones, bounds=(10, 7))
 
 
-BUBBLE_RADIUS = 24  # pixels = 1.5 blocks; a player (1.8 blocks) fits inside
+BUBBLE_SIZE = 48  # pixels = 3 blocks; a player (1.8 blocks) fits inside
 BUBBLE_TEXTURE = "textures/entity/craftedeffects_bubble"
 
 
 def bubble_geometry():
-    """A see-through ball of small water tiles around the trapped creature (centre 0.9 blocks above the feet)."""
-    import math
-    tile = 8
+    """An upscaled, see-through diamond block around the trapped creature (centre 0.9 blocks above the feet).
+
+    Six flat sides (zero thickness), so the block is seen from outside and from inside alike.
+    """
+    half = BUBBLE_SIZE / 2
     centre = 14
-    bones = [{"name": "root", "pivot": [0, 0, 0]}]
-    index = 0
-
-    def add(pitch, yaw):
-        nonlocal index
-        bones.append({
-            "name": f"tile{index}", "parent": "root", "pivot": [0, centre, 0], "rotation": [-pitch, round(yaw, 2), 0],
-            "cubes": [{"origin": [-tile / 2, centre - tile / 2, -BUBBLE_RADIUS], "size": [tile, tile, 0], "uv": [0, 0]}],
-        })
-        index += 1
-
-    row_step = 18  # a tile covers ~19 degrees at this radius, so the rows overlap a little
-    for row, elevation in enumerate(range(-81, 82, row_step)):
-        widest = max(0, abs(elevation) - row_step / 2)
-        count = math.ceil(2 * math.pi * BUBBLE_RADIUS * math.cos(math.radians(widest)) / (tile * 0.92))
-        offset = 180 / count if row % 2 else 0
-        for i in range(count):
-            add(elevation, 360 * i / count + offset)
-    for pitch in (90, -90):  # top and bottom cap
-        add(pitch, 0)
-        add(pitch, 45)
+    low, high = centre - half, centre + half
+    face = {"uv": [0, 0], "uv_size": [16, 16]}
+    uv = {side: dict(face) for side in ("north", "south", "east", "west", "up", "down")}
+    sides = [
+        ([-half, low, -half], [BUBBLE_SIZE, BUBBLE_SIZE, 0]),  # north
+        ([-half, low, half], [BUBBLE_SIZE, BUBBLE_SIZE, 0]),  # south
+        ([-half, low, -half], [0, BUBBLE_SIZE, BUBBLE_SIZE]),  # west
+        ([half, low, -half], [0, BUBBLE_SIZE, BUBBLE_SIZE]),  # east
+        ([-half, low, -half], [BUBBLE_SIZE, 0, BUBBLE_SIZE]),  # bottom
+        ([-half, high, -half], [BUBBLE_SIZE, 0, BUBBLE_SIZE]),  # top
+    ]
+    bones = [{"name": "root", "pivot": [0, 0, 0],
+              "cubes": [{"origin": origin, "size": size, "uv": uv} for origin, size in sides]}]
     return geometry_file("geometry.craftedeffects.bubble", 16, 16, bones, bounds=(4, 4))
 
 
 def bubble_texture():
-    """Light blue, mostly see-through water with a brighter rim and a small shine."""
-    pixels = [[(70, 150, 255, 90)] * 16 for _ in range(16)]
-    for i in range(16):
-        for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
-            pixels[y][x] = (150, 210, 255, 140)
-    for x, y in ((3, 3), (4, 3), (3, 4)):
-        pixels[y][x] = (235, 250, 255, 200)
+    """A diamond block, but brighter and only 30 % opaque: light cyan with white shine and a darker rim."""
+    alpha = 77  # 30 % of 255
+    base, light, shine, dark, rim = (165, 250, 245), (215, 255, 252), (250, 255, 255), (110, 225, 225), (85, 200, 210)
+    pixels = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            if x in (0, 15) or y in (0, 15):
+                colour = rim
+            elif (x + y) % 7 == 0:
+                colour = shine
+            elif (x + y) % 7 == 1 or (x - y) % 9 == 0:
+                colour = light
+            elif (x * 3 + y * 5) % 11 == 0:
+                colour = dark
+            else:
+                colour = base
+            row.append((*colour, alpha))
+        pixels.append(row)
+    for x, y in ((2, 2), (3, 2), (2, 3), (12, 12)):  # corner shine like on the vanilla block
+        pixels[y][x] = (*shine, alpha)
     return png_bytes(pixels)
 
 
@@ -661,8 +677,9 @@ def item_json(full_id, texture_key, custom_component, stack, glint):
         "minecraft:icon": {"textures": {"default": texture_key}},
         "minecraft:max_stack_size": stack,
         "minecraft:rarity": "epic",
-        f"{NAMESPACE}:{custom_component}": {},
     }
+    if custom_component:
+        components[f"{NAMESPACE}:{custom_component}"] = {}
     if glint:
         components["minecraft:glint"] = True
     if custom_component == "relic":
@@ -697,17 +714,36 @@ def recipe_json(full_id, pattern, ingredients, unlock_item):
     }
 
 
-def stealing_recipe_json(level):
-    """Brewing stand: Ominous Bottle (any level) + Amethyst Shard as reagent, instead of a water bottle."""
-    full_id = f"{NAMESPACE}:{stealing_id(level)}"
+def amethyst_bottle_recipe_json():
+    """Brewing stand: water bottle (bottom) + Amethyst Shard as reagent (top) -> Amethysed Bottle."""
+    full_id = f"{NAMESPACE}:{AMETHYST_BOTTLE['id']}"
     return {
         "format_version": "1.12",
         "minecraft:recipe_brewing_container": {
             "description": {"identifier": f"{full_id}_brewing"},
             "tags": ["brewing_stand"],
-            "input": "minecraft:ominous_bottle",
+            "input": "minecraft:potion",
             "reagent": "minecraft:amethyst_shard",
             "output": full_id,
+        },
+    }
+
+
+def stealing_recipe_json(level):
+    """Crafting table, shapeless: Amethysed Bottle + spider eyes (more eyes = longer Stealing)."""
+    full_id = f"{NAMESPACE}:{stealing_id(level)}"
+    eyes = STEALING["spider_eyes"][level - 1]
+    return {
+        "format_version": RECIPE_FORMAT,
+        "minecraft:recipe_shapeless": {
+            "description": {"identifier": f"{full_id}_recipe"},
+            "tags": ["crafting_table"],
+            "ingredients": [
+                {"item": f"{NAMESPACE}:{AMETHYST_BOTTLE['id']}"},
+                {"item": "minecraft:spider_eye", "count": eyes},
+            ],
+            "unlock": [{"item": f"{NAMESPACE}:{AMETHYST_BOTTLE['id']}"}],
+            "result": {"item": full_id, "count": 1},
         },
     }
 
@@ -739,7 +775,19 @@ def generate_packs():
         texture_data[texture_key] = {"textures": f"textures/items/{item_name}"}
         lang_lines.append(f"item.{full_id}.name={display}")
 
-    # Stealing bottles: one item per Ominous Bottle level, all with the same texture.
+    # Amethysed Bottle (brewed), the base of the Stealing bottles.
+    bottle_name = AMETHYST_BOTTLE["id"]
+    bottle_id = f"{NAMESPACE}:{bottle_name}"
+    bottle_key = f"{NAMESPACE}_{bottle_name}"
+    custom = ART_DIR / f"{bottle_name}.png"
+    (RP_DIR / "textures" / "items" / f"{bottle_name}.png").write_bytes(
+        custom.read_bytes() if custom.is_file() else amethyst_bottle_texture())
+    texture_data[bottle_key] = {"textures": f"textures/items/{bottle_name}"}
+    write_json(BP_DIR / "items" / f"{bottle_name}.json", item_json(bottle_id, bottle_key, None, 16, False))
+    write_json(BP_DIR / "recipes" / f"{bottle_name}.json", amethyst_bottle_recipe_json())
+    lang_lines.append(f"item.{bottle_id}.name={AMETHYST_BOTTLE['name']}")
+
+    # Stealing bottles: one item per length, all with the same texture.
     stealing_key = f"{NAMESPACE}_stealing"
     custom = ART_DIR / "stealing.png"
     (RP_DIR / "textures" / "items" / "stealing.png").write_bytes(
@@ -866,6 +914,8 @@ def generate_guide():
         "- Liegt ein Effekt **5 Minuten außerhalb eines Spieler-Inventars** (auf dem Boden, in Truhen, Endertruhen, Fässern, Shulkerkisten …), verfällt er.",
         "  Ein Effekt im Inventar eines Spielers, der offline ist, verfällt nicht.",
         "- Beim **Tod** behältst du deinen Effekt – außer dich tötet ein Spieler mit dem **Stealing**: dann bekommt er deinen Effekt.",
+        "- Hast du das **Drachenei** im Inventar, bekommst du die Dauerwirkung **aller 7 Effekte auf Level 1** "
+        "(ohne Spezialangriff und Boost-Up) und hast die ganze Zeit **Stealing**.",
         "- Einen verlorenen Effekt meldet der Chat. Er kann **wieder gecraftet** werden und beginnt dann wieder bei Level 1.",
         "- Tötest du einen anderen Spieler, lässt er seinen **Spielerkopf** fallen (für das Diadem).",
         "- ⚠️ **Bollwerk** und **Kometenhagel** zerstören Blöcke, das Bollwerk sogar **Obsidian und Bedrock (auch den Weltboden)**. Die Kometen hinterlassen fließende Lava.",
@@ -931,15 +981,33 @@ def generate_guide():
         "",
         "Eine Flasche zum **Trinken**. Danach hast du eine Zeit lang Stealing: Tötest du in dieser Zeit einen Spieler, "
         "der einen Effekt trägt, wandert sein Effekt **direkt in dein Inventar** (hast du schon einen, wird getauscht) "
-        "und das Stealing ist verbraucht. Stirbst du selbst, ist das Stealing weg.",
+        "und das Stealing ist verbraucht. Stirbst du selbst, ist das Stealing weg. Mit dem **Drachenei** im Inventar "
+        "hast du dauerhaft Stealing (es wird beim Kill nicht verbraucht).",
         "",
-        "**Brauen (Braustand, nicht an der Werkbank):** Statt einer Wasserflasche kommt eine **Unheilvolle Flasche** "
-        f"in den Braustand, oben eine **Amethystscherbe** als Zutat (Lohenstaub als Brennstoff). Die Stufe der "
-        f"Unheilvollen Flasche ist egal – das Stealing hält immer **{STEALING['minutes'][0]} Minuten**. "
-        "So kommt die Flasche hinein: Mit der Unheilvollen Flasche in der Hand den Braustand **anklicken** – sie "
-        "landet im ersten freien Flaschenplatz (in der Braustand-Oberfläche lässt Minecraft sie nicht hineinziehen).",
+        "**1. Brauen (Braustand):** Unten eine **Wasserflasche**, oben eine **Amethystscherbe** als Zutat (Lohenstaub "
+        f"als Brennstoff) → **{AMETHYST_BOTTLE['name']}**.",
         "",
-        f"Item-ID: `{NAMESPACE}:{stealing_id(1)}`",
+        f"**2. Craften (Werkbank, Anordnung egal):** {AMETHYST_BOTTLE['name']} + Spinnenaugen → Stealing. "
+        "Je mehr Spinnenaugen, desto länger hält das Stealing:",
+        "",
+        "| Spinnenaugen | Dauer |",
+        "|---|---|",
+    ] + [f"| {eyes} | {minutes} min |" for eyes, minutes in zip(STEALING["spider_eyes"], STEALING["minutes"])] + [
+        "",
+        f"Item-IDs: `{NAMESPACE}:{AMETHYST_BOTTLE['id']}`, "
+        + ", ".join(f"`{NAMESPACE}:{stealing_id(level)}`" for level in range(1, len(STEALING["minutes"]) + 1)),
+        "",
+        "## Kampfmodus",
+        "",
+        "Schlägst du einen anderen Spieler (oder er dich), seid ihr beide **15 Sekunden im Kampfmodus**. Jeder weitere "
+        "Treffer startet die 15 Sekunden neu. Im Kampfmodus kannst du **keine Elytra** benutzen (sie wandert ins "
+        "Inventar), **keine Endkristalle** und **keine Seelenanker** benutzen oder platzieren. "
+        "**Loggst du im Kampfmodus aus, stirbst du, sobald du wieder joinst.**",
+        "",
+        "## Feueraspekt",
+        "",
+        "Feueraspekt gibt es **nur auf Netherite-Schwertern**. Auf jedem anderen Item wird die Verzauberung entfernt, "
+        "sobald es in deinem Inventar landet (Verzauberungsbücher behalten sie).",
         "",
     ]
     lines += [
@@ -961,7 +1029,7 @@ def generate_guide():
         "| `/ce:enable <effekt> <true\\|false>` | Schaltet einen Effekt ganz an oder aus (aus = nicht craftbar, keine Wirkung). |",
         "| `/ce:free <effekt>` | Gibt einen Effekt frei, damit er neu gecraftet werden kann. Die alte Kopie wird ungültig. |",
         "| `/ce:give <effekt> [spieler]` | Gibt einen Effekt direkt (nur wenn er gerade frei ist). |",
-        "| `/ce:stealing [spieler]` | Gibt eine Stealing-Flasche. |",
+        "| `/ce:stealing [spieler]` | Gibt eine Stealing-Flasche (die längste). |",
         "| `/ce:pvp <true\\|false>` | Schaltet Schaden der Effekt-Angriffe gegen Spieler an oder aus. |",
         "| `/ce:reset` | Stellt alle Einstellungen auf die Standardbelegung zurück. |",
         "",

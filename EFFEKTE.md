@@ -27,6 +27,7 @@
 - Liegt ein Effekt **5 Minuten außerhalb eines Spieler-Inventars** (auf dem Boden, in Truhen, Endertruhen, Fässern, Shulkerkisten …), verfällt er.
   Ein Effekt im Inventar eines Spielers, der offline ist, verfällt nicht.
 - Beim **Tod** behältst du deinen Effekt – außer dich tötet ein Spieler mit dem **Stealing**: dann bekommt er deinen Effekt.
+- Hast du das **Drachenei** im Inventar, bekommst du die Dauerwirkung **aller 7 Effekte auf Level 1** (ohne Spezialangriff und Boost-Up) und hast die ganze Zeit **Stealing**.
 - Einen verlorenen Effekt meldet der Chat. Er kann **wieder gecraftet** werden und beginnt dann wieder bei Level 1.
 - Tötest du einen anderen Spieler, lässt er seinen **Spielerkopf** fallen (für das Diadem).
 - ⚠️ **Bollwerk** und **Kometenhagel** zerstören Blöcke, das Bollwerk sogar **Obsidian und Bedrock (auch den Weltboden)**. Die Kometen hinterlassen fließende Lava.
@@ -192,11 +193,27 @@ Zutaten insgesamt: 4× Goldbarren, 4× Spielerkopf, 1× Enderauge
 
 ## Stealing
 
-Eine Flasche zum **Trinken**. Danach hast du eine Zeit lang Stealing: Tötest du in dieser Zeit einen Spieler, der einen Effekt trägt, wandert sein Effekt **direkt in dein Inventar** (hast du schon einen, wird getauscht) und das Stealing ist verbraucht. Stirbst du selbst, ist das Stealing weg.
+Eine Flasche zum **Trinken**. Danach hast du eine Zeit lang Stealing: Tötest du in dieser Zeit einen Spieler, der einen Effekt trägt, wandert sein Effekt **direkt in dein Inventar** (hast du schon einen, wird getauscht) und das Stealing ist verbraucht. Stirbst du selbst, ist das Stealing weg. Mit dem **Drachenei** im Inventar hast du dauerhaft Stealing (es wird beim Kill nicht verbraucht).
 
-**Brauen (Braustand, nicht an der Werkbank):** Statt einer Wasserflasche kommt eine **Unheilvolle Flasche** in den Braustand, oben eine **Amethystscherbe** als Zutat (Lohenstaub als Brennstoff). Die Stufe der Unheilvollen Flasche ist egal – das Stealing hält immer **4 Minuten**. So kommt die Flasche hinein: Mit der Unheilvollen Flasche in der Hand den Braustand **anklicken** – sie landet im ersten freien Flaschenplatz (in der Braustand-Oberfläche lässt Minecraft sie nicht hineinziehen).
+**1. Brauen (Braustand):** Unten eine **Wasserflasche**, oben eine **Amethystscherbe** als Zutat (Lohenstaub als Brennstoff) → **Amethysed Bottle**.
 
-Item-ID: `craftedeffects:stealing_1`
+**2. Craften (Werkbank, Anordnung egal):** Amethysed Bottle + Spinnenaugen → Stealing. Je mehr Spinnenaugen, desto länger hält das Stealing:
+
+| Spinnenaugen | Dauer |
+|---|---|
+| 2 | 1 min |
+| 3 | 2 min |
+| 4 | 3 min |
+
+Item-IDs: `craftedeffects:amethyst_bottle`, `craftedeffects:stealing_1`, `craftedeffects:stealing_2`, `craftedeffects:stealing_3`
+
+## Kampfmodus
+
+Schlägst du einen anderen Spieler (oder er dich), seid ihr beide **15 Sekunden im Kampfmodus**. Jeder weitere Treffer startet die 15 Sekunden neu. Im Kampfmodus kannst du **keine Elytra** benutzen (sie wandert ins Inventar), **keine Endkristalle** und **keine Seelenanker** benutzen oder platzieren. **Loggst du im Kampfmodus aus, stirbst du, sobald du wieder joinst.**
+
+## Feueraspekt
+
+Feueraspekt gibt es **nur auf Netherite-Schwertern**. Auf jedem anderen Item wird die Verzauberung entfernt, sobald es in deinem Inventar landet (Verzauberungsbücher behalten sie).
 
 
 ## Admin-Befehle
@@ -215,7 +232,7 @@ Nur Operatoren (auf Realms: Spieler mit Operator-Rechten) können diese Befehle 
 | `/ce:enable <effekt> <true\|false>` | Schaltet einen Effekt ganz an oder aus (aus = nicht craftbar, keine Wirkung). |
 | `/ce:free <effekt>` | Gibt einen Effekt frei, damit er neu gecraftet werden kann. Die alte Kopie wird ungültig. |
 | `/ce:give <effekt> [spieler]` | Gibt einen Effekt direkt (nur wenn er gerade frei ist). |
-| `/ce:stealing [spieler]` | Gibt eine Stealing-Flasche. |
+| `/ce:stealing [spieler]` | Gibt eine Stealing-Flasche (die längste). |
 | `/ce:pvp <true\|false>` | Schaltet Schaden der Effekt-Angriffe gegen Spieler an oder aus. |
 | `/ce:reset` | Stellt alle Einstellungen auf die Standardbelegung zurück. |
 

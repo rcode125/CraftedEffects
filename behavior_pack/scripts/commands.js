@@ -126,7 +126,7 @@ const COMMANDS = [
     run(origin, players) {
       const target = players?.[0] ?? (origin.sourceEntity?.typeId === "minecraft:player" ? origin.sourceEntity : undefined);
       if (!target) return fail("Kein Spieler angegeben.");
-      const itemId = STEALING_IDS[0];
+      const itemId = STEALING_IDS[STEALING_IDS.length - 1]; // the longest Stealing
       later(() => {
         const leftover = target.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(itemId, 1));
         if (leftover) target.dimension.spawnItem(leftover, target.location);

@@ -8,7 +8,10 @@ Add-on für Minecraft **Bedrock Edition 26.3**, für **normale Welten und Realms
 - **Boost-Up** per Schleichen + Rechtsklick ab Level 1
 - Effekte **verbrennen und explodieren nicht**; nur das Void oder 5 Minuten außerhalb eines Inventars zerstören sie
 - **Diadem**: hebt deinen Effekt um 1 Level bis zum Maximum
-- **Stealing-Flasche** (im Braustand: Unheilvolle Flasche + Amethystscherbe): 4 Minuten lang stiehlst du beim Kill den Effekt des Gegners
+- **Stealing-Flasche** (Braustand: Wasserflasche + Amethystscherbe → Amethysed Bottle; Werkbank: + 2/3/4 Spinnenaugen): 1–3 Minuten lang stiehlst du beim Kill den Effekt des Gegners
+- **Drachenei** im Inventar: alle 7 Dauerwirkungen auf Level 1 und dauerhaft Stealing
+- **Kampfmodus**: 15 s nach einem Spielertreffer keine Elytra, Endkristalle und Seelenanker; Ausloggen im Kampf = Tod beim nächsten Join
+- **Feueraspekt** nur auf Netherite-Schwertern
 - **Admin-Befehle** (`/ce:…`), um jeden Effekt im Spiel umzukonfigurieren
 
 ## ⬇️ Download (ohne GitHub-Konto)
@@ -20,14 +23,14 @@ Add-on für Minecraft **Bedrock Edition 26.3**, für **normale Welten und Realms
 ## Installation – normale Welt
 
 1. Alte Versionen (Eternal Elixir, 9x Mace) in der Welt deaktivieren und unter *Einstellungen → Speicher* löschen.
-2. Die heruntergeladene `CraftedEffects-<version>.mcaddon` öffnen (oder selbst gebaut: `build/CraftedEffects-8.0.0.mcaddon`); Minecraft importiert beide Packs.
-3. Welt bearbeiten → **Verhaltenspakete**: *CraftedEffects Behavior Pack v8.0.0* aktivieren (das Ressourcenpaket wird automatisch mit aktiviert).
+2. Die heruntergeladene `CraftedEffects-<version>.mcaddon` öffnen (oder selbst gebaut: `build/CraftedEffects-9.0.0.mcaddon`); Minecraft importiert beide Packs.
+3. Welt bearbeiten → **Verhaltenspakete**: *CraftedEffects Behavior Pack v9.0.0* aktivieren (das Ressourcenpaket wird automatisch mit aktiviert).
 4. Es werden **keine Experimente** und **keine Cheats** benötigt.
 
 ## Installation – Realm
 
 1. Das `.mcaddon` wie oben importieren.
-2. *Realm bearbeiten → Verhaltenspakete* → *CraftedEffects Behavior Pack v8.0.0* aktivieren und bestätigen. Alternativ: das Add-on in einer lokalen Welt aktivieren und diese über *Welt ersetzen* hochladen.
+2. *Realm bearbeiten → Verhaltenspakete* → *CraftedEffects Behavior Pack v9.0.0* aktivieren und bestätigen. Alternativ: das Add-on in einer lokalen Welt aktivieren und diese über *Welt ersetzen* hochladen.
 3. Admin-Befehle funktionieren für Spieler mit **Operator**-Rechten (Realm-Einstellungen → Mitglieder → Operator).
 
 ## Kurzüberblick
@@ -40,7 +43,7 @@ Add-on für Minecraft **Bedrock Edition 26.3**, für **normale Welten und Realms
 | Fireresistanceeffect | Feuerresistenz (2) | Kometenhagel: 8 Kometen, große Explosionen + 4 Herzen Extraschaden, fließende Lava | 60 s | In Lava schnell wie mit Wasserläufer (mit den Laufen-Tasten steuern), Gegner im 5-Block-Umkreis brennen, 20 s | 120 s |
 | Healtheffect | Gesundheitsschub (5 = 30 Herzen) | Lebensschild: geschlossene Kuppel aus Schilden für 10 s, wer sie berührt, bekommt 2 Herzen Schaden und wird weggeschleudert, Regeneration III, am Ende fliegen Gegner 20 Blöcke weg | 60 s | 60 Herzen, 20 s, danach kurz Regeneration V | 120 s |
 | Jumpboosteffect | Sprungkraft (4) | Auto-Mace: 30 Blöcke hoch, schneller Dash aufs Ziel (wie Riptide), Smash nach Fallhöhe – auch ohne Mace | 60 s | Doppelsprung (in der Luft noch einmal springen), 15 s | 120 s |
-| Waterbreathingeffect | Wasseratmung (3) | Wasserblase: sichtbare Blase hält Gegner und Spieler 10 s fest, 2 Herzen Schaden pro Sekunde, du kannst hineinschlagen (4 Herzen) | 60 s | Regen, 30 s | 120 s |
+| Waterbreathingeffect | Wasseratmung (3) | Wasserblase: ein großer, durchsichtiger Diamantblock hält Gegner und Spieler 10 s fest, 2 Herzen Schaden pro Sekunde, du kannst hineinschlagen (4 Herzen) | 60 s | Regen, 30 s | 120 s |
 
 Die genauen Rezepte stehen in [EFFEKTE.md](EFFEKTE.md). Der **Spezialangriff** wird erst freigeschaltet, wenn der Effekt sein **Maximallevel** erreicht hat (Zahl in Klammern); der **Boost-Up** geht ab Level 1. Beim Gesundheitsschub steigen die Herzen pro Level: 10 → 16 → 20 → 26 → 30 (Gesundheitsschub geht nur in 2-Herz-Schritten).
 
@@ -65,7 +68,16 @@ Diadem in die Hand, **Rechtsklick** → dein Effekt (irgendwo im Inventar, in de
 - Effekte **verbrennen und explodieren nicht** – aus Lava, Feuer, Kaktus oder Explosionen tauchen sie auf sicherem Boden wieder auf. Nur das **Void** zerstört sie sofort.
 - Liegt ein Effekt **5 Minuten außerhalb eines Spieler-Inventars** (Boden, Truhe, Endertruhe, Fass, Shulkerkiste …), verfällt er und kann neu gecraftet werden. Wer offline ist, behält seinen Effekt.
 - Beim **Tod** behältst du deinen Effekt. Nur wer dich mit aktivem **Stealing** tötet, bekommt ihn (das Stealing ist danach verbraucht).
-- **Stealing-Flasche:** im **Braustand** brauen – Unheilvolle Flasche statt Wasserflasche (mit der Flasche in der Hand den Braustand anklicken, dann landet sie im Flaschenplatz), Amethystscherbe als Zutat –, dann trinken. Das Stealing hält 4 Minuten (die Stufe der Unheilvollen Flasche ist egal). Stirbst du, ist das Stealing weg.
+- **Stealing-Flasche:** im **Braustand** eine Wasserflasche (unten) mit einer Amethystscherbe (oben) zur **Amethysed Bottle** brauen, dann an der **Werkbank** mit Spinnenaugen zusammen craften: 2 Augen = 1 min, 3 Augen = 2 min, 4 Augen = 3 min. Trinken startet das Stealing. Stirbst du, ist das Stealing weg.
+- **Drachenei:** Liegt es in deinem Inventar, bekommst du die Dauerwirkung aller 7 Effekte auf Level 1 (ohne Spezialangriff und Boost-Up) und hast die ganze Zeit Stealing.
+
+## Kampfmodus
+
+Schlägst du einen anderen Spieler, seid ihr beide **15 Sekunden** im Kampfmodus; jeder weitere Treffer startet die Zeit neu. Im Kampfmodus: **keine Elytra** (sie wandert ins Inventar), **keine Endkristalle** und **keine Seelenanker** benutzen oder platzieren. Wer sich im Kampfmodus **ausloggt, stirbt beim nächsten Join**.
+
+## Feueraspekt
+
+Feueraspekt gibt es nur noch auf **Netherite-Schwertern**; von allen anderen Items im Inventar wird er entfernt (Verzauberungsbücher behalten ihn).
 
 ## Chat-Meldungen
 
@@ -88,7 +100,10 @@ Diadem in die Hand, **Rechtsklick** → dein Effekt (irgendwo im Inventar, in de
 - [ ] Effekt in Lava werfen → taucht daneben wieder auf; ins Void werfen → Chat meldet die Zerstörung
 - [ ] Effekt 5 Minuten in eine Truhe legen → verfällt
 - [ ] Sterben → Effekt kommt nach dem Respawn zurück; Stealing-Flasche getrunken und dann getötet → Effekt beim Mörder
-- [ ] Braustand: Unheilvolle Flasche + Amethystscherbe → Stealing-Flasche (4 min)
+- [ ] Braustand: Wasserflasche + Amethystscherbe → Amethysed Bottle; Werkbank: + 2/3/4 Spinnenaugen → Stealing 1/2/3 min
+- [ ] Drachenei im Inventar → alle Dauerwirkungen auf Level 1, Stealing-Partikel, Kill stiehlt den Effekt
+- [ ] Spieler schlagen → Kampfmodus: Elytra fliegt ins Inventar, Endkristall/Seelenanker gehen nicht; ausloggen und joinen → Tod
+- [ ] Diamantschwert mit Feueraspekt ins Inventar → Feueraspekt verschwindet; Netherite-Schwert behält ihn
 - [ ] Abklingzeit von Angriff/Boost abgelaufen → Meldung im Chat; Angriff selbst → nichts im Chat
 - [ ] Alle Angriffe testen; Auto-Mace mit und ohne Mace in der Hotbar, am Tablet mit Fadenkreuz
 - [ ] Diadem: Effekt im Inventar steigt um 1 Level, am Maximum wird nichts verbraucht
@@ -115,10 +130,13 @@ python3 scripts/build_addon.py
 | `effects.js` | Dauerwirkungen aus dem Inventar |
 | `attacks.js` | Spezialangriffe und Abklingzeiten |
 | `stealing.js` | Stealing-Flasche: Trinken, Restzeit, Ablauf |
+| `dragonegg.js` | Drachenei im Inventar erkennen (alle Wirkungen Level 1, dauerhaft Stealing) |
+| `combat.js` | Kampfmodus: 15 s keine Elytra, Endkristalle, Seelenanker; Kampf-Logout = Tod |
+| `fireaspect.js` | Feueraspekt nur auf Netherite-Schwertern |
 | `boosts.js` | Steuerung (Klick, Schleichen + Klick, 5 s Halten), Boost-Ups, Abklingzeit-Anzeige |
 | `automace.js` | Auto-Mace-Ablauf |
 | `diadem.js` | Diadem: Effekt im Inventar +1 Level |
-| `fx.js` | Effekt-Entities (Schwert-Ring, Schild-Kuppel) |
+| `fx.js` | Effekt-Entities (Schwert-Ring, Schild-Kuppel, Diamant-Wasserblase) |
 | `water.js` | Waterbreathingeffect: Verzauberungen beim Halten, schnelleres Schwimmen |
 | `protection.js` | Kein Schaden durch eigene Angriffe (Fall, Explosion, Lava) |
 | `commands.js` | `/ce:`-Befehle |

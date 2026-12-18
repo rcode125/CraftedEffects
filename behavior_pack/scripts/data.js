@@ -173,7 +173,9 @@ export const DATA = {
     }
   },
   "stealing": {
-    "craftedeffects:stealing_1": 4
+    "craftedeffects:stealing_1": 1,
+    "craftedeffects:stealing_2": 2,
+    "craftedeffects:stealing_3": 3
   },
   "refund": {
     "speed": [
