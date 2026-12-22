@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "craftedeffects:netherite_mace_recipe"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "C",
+      "R"
+    ],
+    "key": {
+      "C": {
+        "item": "craftedeffects:netherite_core"
+      },
+      "R": {
+        "item": "minecraft:blaze_rod"
+      }
+    },
+    "unlock": [
+      {
+        "item": "craftedeffects:netherite_core"
+      }
+    ],
+    "result": {
+      "item": "craftedeffects:netherite_mace",
+      "count": 1
+    },
+    "priority": 0
+  }
+}

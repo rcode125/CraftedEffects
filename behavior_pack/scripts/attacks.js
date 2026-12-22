@@ -41,6 +41,9 @@ const BUBBLE_DAMAGE = 4; // 2 hearts per second
 const BUBBLE_REACH = 13; // normal reach + 10
 const BUBBLE_HIT_DAMAGE = 8; // 4 hearts per hit of the owner into the bubble
 const BUBBLE_HIT_EVERY = 8; // ticks between two hits into the bubble
+const BUBBLE_RISE = 1.5; // blocks the bubble floats up (low enough for no fall damage afterwards)
+const BUBBLE_RISE_TICKS = 60;
+const BUBBLE_SWAY = 0.25; // blocks it drifts to each side
 
 const shields = new Map(); // player id -> tick when the shield ends
 const bubbles = new Map(); // trapped entity id -> { ownerId, until }
@@ -165,6 +168,30 @@ function breakHardBlocks(dimension, center, radius) {
       }
     }
   }
+}
+
+/** Where the floating bubble is after `tick` ticks: slowly up, drifting around a little. */
+function bubblePosition(start, tick) {
+  const risen = Math.min(1, tick / BUBBLE_RISE_TICKS);
+  return {
+    x: start.x + Math.sin(tick * 0.09) * BUBBLE_SWAY * risen,
+    y: start.y + BUBBLE_RISE * Math.sin((risen * Math.PI) / 2) + Math.sin(tick * 0.13) * 0.12 * risen,
+    z: start.z + Math.sin(tick * 0.07) * BUBBLE_SWAY * risen,
+  };
+}
+
+/** The blocks a trapped creature (as big as a player) touches at this position. */
+function bodyBlocks(at) {
+  const blocks = new Map();
+  for (const dx of [-0.35, 0.35]) {
+    for (const dz of [-0.35, 0.35]) {
+      for (const dy of [0, 1, 1.9]) {
+        const spot = { x: Math.floor(at.x + dx), y: Math.floor(at.y + dy), z: Math.floor(at.z + dz) };
+        blocks.set(`${spot.x},${spot.y},${spot.z}`, spot);
+      }
+    }
+  }
+  return blocks;
 }
 
 function bubbleParticles(dimension, center, tick) {
@@ -352,7 +379,7 @@ const ATTACKS = {
   },
 
   /**
-   * Traps the target (creature or player) in a visible water bubble for 10 s: damage every second,
+   * Traps the target (creature or player) in a visible, floating water bubble for 10 s: damage every second,
    * no escape, no hitting, no eating. The owner can hit into the bubble from up to 13 blocks.
    */
   bubble(player) {
@@ -362,7 +389,9 @@ const ATTACKS = {
       return false;
     }
     const dimension = target.dimension;
-    const center = { ...target.location };
+    const start = { ...target.location };
+    const startBlocks = bodyBlocks(start);
+    let center = start;
     const trap = { ownerId: player.id, until: system.currentTick + BUBBLE_TICKS };
     bubbles.set(target.id, trap);
     const ball = spawnFx(dimension, BUBBLE_FX, center);
@@ -384,6 +413,14 @@ const ATTACKS = {
         target.addEffect("weakness", 30, { amplifier: 4, showParticles: false });
       }
       try {
+        // Float on, unless a wall or ceiling is in the way.
+        const next = bubblePosition(start, tick);
+        const blocked = [...bodyBlocks(next)].some(([id, spot]) => {
+          if (startBlocks.has(id)) return false;
+          const block = dimension.getBlock(spot);
+          return !block || !(block.isAir || block.isLiquid);
+        });
+        if (!blocked) center = next;
         target.teleport(center, { keepVelocity: false }); // no rotation: the trapped one may still look around
       } catch {
         // Chunk not loaded - keep trying.

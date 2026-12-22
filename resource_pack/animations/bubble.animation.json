@@ -1,0 +1,22 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.craftedeffects.bubble.wobble": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "scale": [
+            "1.0 + math.sin(query.life_time * 200) * 0.06",
+            "1.0 + math.sin(query.life_time * 200 + 180) * 0.06",
+            "1.0 + math.sin(query.life_time * 170 + 90) * 0.06"
+          ],
+          "rotation": [
+            "math.sin(query.life_time * 110) * 4",
+            0,
+            "math.sin(query.life_time * 90 + 60) * 4"
+          ]
+        }
+      }
+    }
+  }
+}

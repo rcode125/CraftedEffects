@@ -36,7 +36,7 @@
 
 | Effekt | Dauerwirkung | Max. Level (= Spezialangriff frei) | Spezialangriff | Abklingzeit | Boost-Up | Abklingzeit Boost |
 |---|---|---|---|---|---|---|
-| Speedeffect | Schnelligkeit | 3 (III) | Dash | 60 s | Schnelligkeit VI für 60 s | 60 s |
+| Speedeffect | Schnelligkeit | 3 (III) | Dash | 30 s | Schnelligkeit VI für 60 s | 60 s |
 | Strengtheffect | Stärke | 2 (II) | Kraftring | 60 s | Stärke III für 10 s | 120 s |
 | Hasteeffect | Eile | 5 (V) | Bollwerk | 60 s | 3×3-Abbau für 20 s | 120 s |
 | Fireresistanceeffect | Feuerresistenz | 2 (II) | Kometenhagel | 60 s | Lavaschwimmer für 20 s | 120 s |
@@ -51,7 +51,7 @@
 - **Dauerwirkung:** Schnelligkeit (Level 1 bis 3)
 - **Spezialangriff ab Level 3**
 - **Spezialangriff – Dash:** Schleudert dich wie ein Riptide-Dreizack 30 Blöcke in Blickrichtung (auch nach oben oder unten), ohne Partikel und Sound – immer gleich weit, egal welche Rüstung du trägst. Danach kein Fallschaden.
-- **Abklingzeit Angriff:** 60 Sekunden
+- **Abklingzeit Angriff:** 30 Sekunden
 - **Boost-Up (Schleichen + Rechtsklick):** Schnelligkeit VI für 60 s
 - **Abklingzeit Boost-Up:** 60 Sekunden
 - **Item-ID:** `craftedeffects:relic_speed`
@@ -158,7 +158,7 @@ Zutaten insgesamt: 2× Windkugel, 2× Echoscherbe, 2× Hasenpfote, 1× Glasflasc
 
 - **Dauerwirkung:** Wasseratmung (Level 1 bis 3)
 - **Spezialangriff ab Level 3**
-- **Spezialangriff – Wasserblase:** Eine sichtbare Wasserblase umhüllt 10 Sekunden lang den Gegner (auch Spieler), den du anschaust (sonst den nächsten). Er bekommt jede Sekunde 2 Herzen Schaden, kann nicht entkommen, nicht schlagen und nicht essen. Du kannst in die Blase hineinschlagen (4 Herzen pro Schlag), bis 13 Blöcke weit.
+- **Spezialangriff – Wasserblase:** Eine sichtbare Wasserblase umhüllt 10 Sekunden lang den Gegner (auch Spieler), den du anschaust (sonst den nächsten). Sie schwebt leicht nach oben und wabert etwas herum. Er bekommt jede Sekunde 2 Herzen Schaden, kann nicht entkommen, nicht schlagen und nicht essen. Du kannst in die Blase hineinschlagen (4 Herzen pro Schlag), bis 13 Blöcke weit.
 - **Abklingzeit Angriff:** 60 Sekunden
 - **Boost-Up (Schleichen + Rechtsklick):** Regenmacher für 30 s – Das Wetter wird auf Regen gestellt.
 - **Abklingzeit Boost-Up:** 120 Sekunden
@@ -209,11 +209,33 @@ Item-IDs: `craftedeffects:amethyst_bottle`, `craftedeffects:stealing_1`, `crafte
 
 ## Kampfmodus
 
-Schlägst du einen anderen Spieler (oder er dich), seid ihr beide **15 Sekunden im Kampfmodus**. Jeder weitere Treffer startet die 15 Sekunden neu. Im Kampfmodus kannst du **keine Elytra** benutzen (sie wandert ins Inventar), **keine Endkristalle** und **keine Seelenanker** benutzen oder platzieren. **Loggst du im Kampfmodus aus, stirbst du, sobald du wieder joinst.**
+Schlägst du einen anderen Spieler (oder er dich), seid ihr beide **1 Minute im Kampfmodus**. Jeder weitere Treffer startet die Minute neu. Im Kampfmodus kannst du **keine Elytra** benutzen (sie wandert ins Inventar), **keine Endkristalle** und **keine Seelenanker** benutzen oder platzieren. **Loggst du im Kampfmodus aus, stirbst du, sobald du wieder joinst.**
 
 ## Feueraspekt
 
 Feueraspekt gibt es **nur auf Netherite-Schwertern**. Auf jedem anderen Item wird die Verzauberung entfernt, sobald es in deinem Inventar landet (Verzauberungsbücher behalten sie).
+
+## Lunge
+
+Lunge gibt es **nur auf Netherite-Speeren**. Von allen anderen Speeren wird sie im Inventar entfernt (Verzauberungsbücher behalten sie).
+
+## Netherite Mace
+
+Die Netherite Mace gibt es **nur 1-mal pro Welt**. Sie hat immer **Dichte V** und **Windstoß III**. Craftest du eine zweite, bekommst du die Zutaten zurück. Wird sie zerstört (Void, Lava, zerbrochen, 5 Minuten am Boden), kann sie neu gecraftet werden. **Alle anderen Maces sind nicht verzauberbar**: Verzauberungen werden im Inventar entfernt.
+
+**1. Netherite Core** (genau diese Anordnung – in jeder anderen wird daraus ein normaler Netheritbarren)
+
+| | Links | Mitte | Rechts |
+|---|---|---|---|
+| **Oben** | Netheritplatten (aus Antikem Schutt) | Goldbarren | Netheritplatten (aus Antikem Schutt) |
+| **Mitte** | Goldbarren | – | Goldbarren |
+| **Unten** | Netheritplatten (aus Antikem Schutt) | Goldbarren | Netheritplatten (aus Antikem Schutt) |
+
+Zutaten insgesamt: 4× Netheritplatten (aus Antikem Schutt), 4× Goldbarren
+
+**2. Netherite Mace:** Netherite Core oben, Lohenrute direkt darunter.
+
+Item-IDs: `craftedeffects:netherite_core`, `craftedeffects:netherite_mace`
 
 
 ## Admin-Befehle
@@ -231,6 +253,7 @@ Nur Operatoren (auf Realms: Spieler mit Operator-Rechten) können diese Befehle 
 | `/ce:name <effekt> <name>` | Benennt einen Effekt um, z. B. `/ce:name speed "Sturmeffect"`. |
 | `/ce:enable <effekt> <true\|false>` | Schaltet einen Effekt ganz an oder aus (aus = nicht craftbar, keine Wirkung). |
 | `/ce:free <effekt>` | Gibt einen Effekt frei, damit er neu gecraftet werden kann. Die alte Kopie wird ungültig. |
+| `/ce:freemace` | Gibt die Netherite Mace frei, damit sie neu gecraftet werden kann. Die alte wird ungültig. |
 | `/ce:give <effekt> [spieler]` | Gibt einen Effekt direkt (nur wenn er gerade frei ist). |
 | `/ce:stealing [spieler]` | Gibt eine Stealing-Flasche (die längste). |
 | `/ce:pvp <true\|false>` | Schaltet Schaden der Effekt-Angriffe gegen Spieler an oder aus. |
@@ -265,4 +288,4 @@ Nur Operatoren (auf Realms: Spieler mit Operator-Rechten) können diese Befehle 
 | `comets` | Kometenhagel | 8 Kometen erscheinen im Ring 10 Blöcke über dir und stürzen herab. Beim Aufprall gibt es eine große Explosion, alles im Umkreis von 4 Blöcken bekommt zusätzlich 4 Herzen Schaden, und es bleibt fließende Lava. Du selbst bekommst keinen Schaden. |
 | `aegis` | Lebensschild | Baut 10 Sekunden lang eine geschlossene Kuppel aus Schilden um dich. Darin bekommst du Regeneration III, Sättigung und Sofortheilung. Gegner kommen nicht durch das Schild: Wer es berührt, bekommt 2 Herzen Schaden und wird weggeschleudert. Schläge und Pfeile prallen ab; am Ende werden alle Gegner 20 Blöcke weggeschleudert. |
 | `automace` | Auto-Mace | Schleudert dich 30 Blöcke hoch, dann 5 Sekunden sanfter Fall (am Handy/Tablet mit Fadenkreuz). Schaust du auf einen Gegner, wirst du genau auf ihn gedasht. Mit Mace in der Hotbar gibt es Smash-Schaden nach Fallhöhe, ohne Mace normalen Dash-Schaden. Währenddessen kannst du nicht normal zuschlagen. Kein Fallschaden. |
-| `bubble` | Wasserblase | Eine sichtbare Wasserblase umhüllt 10 Sekunden lang den Gegner (auch Spieler), den du anschaust (sonst den nächsten). Er bekommt jede Sekunde 2 Herzen Schaden, kann nicht entkommen, nicht schlagen und nicht essen. Du kannst in die Blase hineinschlagen (4 Herzen pro Schlag), bis 13 Blöcke weit. |
+| `bubble` | Wasserblase | Eine sichtbare Wasserblase umhüllt 10 Sekunden lang den Gegner (auch Spieler), den du anschaust (sonst den nächsten). Sie schwebt leicht nach oben und wabert etwas herum. Er bekommt jede Sekunde 2 Herzen Schaden, kann nicht entkommen, nicht schlagen und nicht essen. Du kannst in die Blase hineinschlagen (4 Herzen pro Schlag), bis 13 Blöcke weit. |

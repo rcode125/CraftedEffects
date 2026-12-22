@@ -22,7 +22,7 @@ ART_DIR = ROOT / "art" / "items"  # hand-drawn textures (e.g. from the Pixelstat
 NAMESPACE = "craftedeffects"
 ITEM_FORMAT = "1.21.90"
 RECIPE_FORMAT = "1.20.10"
-CONFIG_VERSION = 10  # bump when the relic table changes; old world settings are migrated (levels kept). 6 = cooldown-bar version
+CONFIG_VERSION = 11  # bump when the relic table changes; old world settings are migrated (levels kept). 6 = cooldown-bar version
 
 # Item ids used in recipes -> German name (for EFFEKTE.md)
 ITEM_NAMES = {
@@ -37,6 +37,8 @@ ITEM_NAMES = {
     "minecraft:emerald": "Smaragd",
     "minecraft:blaze_rod": "Lohenrute",
     "minecraft:gold_ingot": "Goldbarren",
+    "minecraft:netherite_scrap": "Netheritplatten (aus Antikem Schutt)",
+    "craftedeffects:netherite_core": "Netherite Core",
     "minecraft:magma_cream": "Magmacreme",
     "minecraft:golden_apple": "Goldener Apfel",
     "minecraft:breeze_rod": "Breeze-Rute",
@@ -129,7 +131,7 @@ ATTACKS = {
     "bubble": (
         "Wasserblase",
         "Eine sichtbare Wasserblase umhüllt 10 Sekunden lang den Gegner (auch Spieler), den du anschaust (sonst den "
-        "nächsten). Er bekommt jede Sekunde 2 Herzen Schaden, kann nicht entkommen, nicht schlagen und nicht essen. "
+        "nächsten). Sie schwebt leicht nach oben und wabert etwas herum. Er bekommt jede Sekunde 2 Herzen Schaden, kann nicht entkommen, nicht schlagen und nicht essen. "
         "Du kannst in die Blase hineinschlagen (4 Herzen pro Schlag), bis 13 Blöcke weit.",
     ),
 }
@@ -156,7 +158,7 @@ FRAME = {"G": "minecraft:gold_ingot", "D": "minecraft:diamond"}
 RELICS = [
     {
         "key": "speed", "name": "Speedeffect", "effect": "speed", "max_level": 3,
-        "attack": "dash", "cooldown": 60, "colour": (90, 230, 230),
+        "attack": "dash", "cooldown": 30, "colour": (90, 230, 230),
         "boost": {"type": "effect", "effect": "speed", "amplifier": 5, "duration": 60, "cooldown": 60},
         "pattern": ["RFR", "NBN", "LTL"],
         "ingredients": {
@@ -251,6 +253,22 @@ DIADEM = {
     "name": "Diadem",
     "pattern": ["GHG", "HEH", "GHG"],
     "ingredients": {"G": "minecraft:gold_ingot", "H": "minecraft:player_head", "E": "minecraft:ender_eye"},
+}
+
+
+# The Netherite Mace exists once per world (behavior_pack/scripts/netheritemace.js). The core has the same
+# ingredients as the vanilla netherite ingot, so its ring shape needs priority over that shapeless recipe.
+NETHERITE_CORE = {
+    "id": "netherite_core", "name": "Netherite Core", "priority": -1,
+    "pattern": ["SGS", "G G", "SGS"],
+    "ingredients": {"S": "minecraft:netherite_scrap", "G": "minecraft:gold_ingot"},
+    "unlock": "minecraft:netherite_scrap",
+}
+NETHERITE_MACE = {
+    "id": "netherite_mace", "name": "Netherite Mace", "priority": 0,
+    "pattern": ["C", "R"],
+    "ingredients": {"C": "craftedeffects:netherite_core", "R": "minecraft:blaze_rod"},
+    "unlock": "craftedeffects:netherite_core",
 }
 
 
@@ -390,6 +408,40 @@ def amethyst_bottle_texture():
     return stealing_texture(((160, 100, 220, 255), (210, 170, 245, 255), (100, 55, 160, 255)))
 
 
+def netherite_core_texture():
+    """Dark netherite block core with a gold frame."""
+    clear = (0, 0, 0, 0)
+    light, mid, dark = (110, 100, 105, 255), (72, 64, 68, 255), (44, 38, 42, 255)
+    gold, gold_dark = (250, 205, 70, 255), (175, 120, 25, 255)
+    pixels = [[clear] * 16 for _ in range(16)]
+    for y in range(3, 13):
+        for x in range(3, 13):
+            edge = x in (3, 12) or y in (3, 12)
+            pixels[y][x] = (light if x == 3 or y == 3 else dark) if edge else mid
+    for x, y in [(3, 3), (4, 3), (3, 4), (12, 3), (11, 3), (12, 4), (3, 12), (3, 11), (4, 12), (12, 12), (11, 12), (12, 11)]:
+        pixels[y][x] = gold if y < 8 else gold_dark
+    for y in range(6, 10):
+        for x in range(6, 10):
+            pixels[y][x] = gold if x + y < 15 else gold_dark
+    return png_bytes(pixels)
+
+
+def netherite_mace_texture():
+    """Mace with a dark netherite head and a blaze rod as handle."""
+    clear = (0, 0, 0, 0)
+    light, mid, dark = (110, 100, 105, 255), (72, 64, 68, 255), (44, 38, 42, 255)
+    rod, rod_dark = (255, 190, 50, 255), (190, 110, 20, 255)
+    pixels = [[clear] * 16 for _ in range(16)]
+    for i in range(8):  # handle from bottom left to the head
+        pixels[14 - i][1 + i], pixels[14 - i][2 + i] = rod, rod_dark
+    for y in range(1, 9):  # head
+        for x in range(7, 15):
+            pixels[y][x] = light if x == 7 or y == 1 else dark if x == 14 or y == 8 else mid
+    for x, y in [(10, 4), (11, 4), (10, 5), (11, 5)]:
+        pixels[y][x] = rod
+    return png_bytes(pixels)
+
+
 # ---------------------------------------------------------------- effect entities
 
 def fx_behavior(identifier):
@@ -411,8 +463,8 @@ def fx_behavior(identifier):
     }
 
 
-def fx_client(identifier, texture, geometry, material="entity_alphatest"):
-    return {
+def fx_client(identifier, texture, geometry, material="entity_alphatest", animation=None):
+    client = {
         "format_version": "1.10.0",
         "minecraft:client_entity": {
             "description": {
@@ -424,6 +476,10 @@ def fx_client(identifier, texture, geometry, material="entity_alphatest"):
             }
         },
     }
+    if animation:
+        client["minecraft:client_entity"]["description"].update(
+            animations={"idle": animation}, scripts={"animate": ["idle"]})
+    return client
 
 
 def geometry_file(identifier, width, height, bones, bounds=(8, 6)):
@@ -454,59 +510,69 @@ def sword_geometry():
     }])
 
 
-DOME_RADIUS = 56  # pixels = 3.5 blocks; must match AEGIS_RADIUS in behavior_pack/scripts/attacks.js
+DOME_RADIUS = 55  # pixels, about 3.5 blocks; must match AEGIS_RADIUS in behavior_pack/scripts/attacks.js
+DOME_CENTRE = 12  # pixels above the feet; must match AEGIS_CENTER_HEIGHT in attacks.js
 SHIELD_W, SHIELD_H = 12, 22  # one vanilla shield face on the 64x64 shield texture
+# One entry per row, from bottom to top: (elevation, number of shields, start angle, twist), angles in degrees.
+# These values belong together: they were searched so that no shield cuts into another one and no gap
+# stays open. The twist lets every shield overlap its neighbour like a fish scale; it grows towards
+# the top, where the shields move closer together.
+DOME_ROWS = [(0, 32, 0, 8), (21.3, 31, 8.71, 9), (41.8, 26, 3.46, 11), (61.3, 18, 5, 14)]
+DOME_TILT = 14  # leans every shield like a roof tile: lower edge out, upper edge in
+LID_SCALE = 1.75  # the two shields on top are enlarged to cover the opening
 
 
 def shield_dome_geometry():
-    """A closed half sphere of vanilla shields, laid in offset rows like bricks (no gaps).
+    """A closed half sphere of vanilla shields that overlap like fish scales.
 
-    Four rows of tilted shields form the wall; the hole on top is closed by a flat lid of two shields
-    lying side by side. Nothing lies flat on top of something else, so no two faces share a plane and
-    the top never flickers (the old version stacked a fifth row and two crossed caps there).
+    Four rows of tilted shields form the wall, two enlarged shields lie side by side ON the upper rim
+    as a lid. Every shield turns around its own centre, so it can be moved on its own.
     """
     import math
+
+    def rotation(axis, degrees):
+        c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+        return [[1, 0, 0], [0, c, -s], [0, s, c]] if axis == "x" else [[c, 0, s], [0, 1, 0], [-s, 0, c]]
+
+    def mul(a, b):
+        return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
     bones = [{"name": "root", "pivot": [0, 0, 0]}]
-    row_step = 21  # degrees per row; a 22-pixel shield covers ~22.5 degrees at this radius, so rows overlap
-    elevations = (0, 21, 42, 63)
-    index = 0
-
-    def shield(pitch, yaw, row):
-        nonlocal index
-        # Each row sits a little further out than the one below, like roof tiles: where two rows
-        # overlap, the upper one is always clearly in front.
-        lift = row * 0.35
-        bones.append({
-            "name": f"shield{index}", "parent": "root", "pivot": [0, 12, 0], "rotation": [-pitch, round(yaw, 2), 0],
-            "cubes": [{"origin": [-SHIELD_W / 2, 12 - SHIELD_H / 2, -DOME_RADIUS - 1 - lift],
-                       "size": [SHIELD_W, SHIELD_H, 1], "uv": [0, 0]}],
-        })
-        index += 1
-
-    for row, elevation in enumerate(elevations):
-        lower = max(0, elevation - row_step / 2)  # the widest part of this row decides how many shields it needs
-        circumference = 2 * math.pi * DOME_RADIUS * math.cos(math.radians(lower))
-        count = math.ceil(circumference / (SHIELD_W * 0.92))
-        offset = 180 / count if row % 2 else 0  # every second row shifted by half a shield, like bricks
+    rim = 0  # highest point of the wall
+    for elevation, count, start, twist in DOME_ROWS:
         for i in range(count):
-            shield(elevation, 360 * i / count + offset, row)
+            place = mul(rotation("y", start + 360 * i / count), rotation("x", elevation))
+            x, y, z = (-DOME_RADIUS * place[axis][2] for axis in range(3))
+            y += DOME_CENTRE
+            m = mul(place, mul(rotation("y", twist), rotation("x", DOME_TILT)))
+            rim = max(rim, y + sum(abs(m[1][k]) * half for k, half in enumerate((SHIELD_W / 2, SHIELD_H / 2, 0.5))))
+            # Bedrock applies X, then Y, then Z, and mirrors the X axis (so X and Y angles change sign).
+            angles = (-math.atan2(m[2][1], m[2][2]), math.asin(m[2][0]), math.atan2(m[1][0], m[0][0]))
+            pivot = [round(-x, 3), round(y, 3), round(z, 3)]
+            bones.append({
+                "name": f"shield{len(bones) - 1}", "parent": "root", "pivot": pivot,
+                "rotation": [round(math.degrees(angle), 3) for angle in angles],
+                "cubes": [{"origin": [round(pivot[0] - SHIELD_W / 2, 3), round(pivot[1] - SHIELD_H / 2, 3),
+                                      round(pivot[2] - 0.5, 3)],
+                           "size": [SHIELD_W, SHIELD_H, 1], "uv": [0, 0]}],
+            })
 
-    # The lid: the inner top edge of the last row lies ~16 pixels from the axis. Two flat shields
-    # (each 17 x 34 pixels, showing the 12 x 22 shield face) lie side by side over that hole, low
-    # enough that their corners stay under the last row and only the middle shows from outside.
-    top = elevations[-1]
-    edge_angle = math.radians(top)
-    reach = (DOME_RADIUS + 1) * math.cos(edge_angle) - (SHIELD_H / 2) * math.sin(edge_angle)  # ~16 px
-    half = math.ceil(reach) + 1
-    corner = half * math.sqrt(2)
-    # Height of the last row's inner face above the pivot at the lid's corner distance.
-    lid_y = 12 + ((DOME_RADIUS + 1) - corner * math.cos(edge_angle)) / math.sin(edge_angle) - 0.5
-    face = {"uv": [1, 1], "uv_size": [SHIELD_W, SHIELD_H]}
-    for side in (-1, 1):
+    # The lid: same shield, enlarged (so it needs its own UV per side), front face up.
+    width, height = SHIELD_W * LID_SCALE, SHIELD_H * LID_SCALE
+    lid_uv = {
+        "north": {"uv": [1, 1], "uv_size": [SHIELD_W, SHIELD_H]},
+        "south": {"uv": [14, 1], "uv_size": [SHIELD_W, SHIELD_H]},
+        "east": {"uv": [0, 1], "uv_size": [1, SHIELD_H]},
+        "west": {"uv": [13, 1], "uv_size": [1, SHIELD_H]},
+        "up": {"uv": [1, 0], "uv_size": [SHIELD_W, 1]},
+        "down": {"uv": [13, 0], "uv_size": [SHIELD_W, 1]},
+    }
+    for index, side in enumerate((-1, 1)):
+        pivot = [side * width / 2, round(rim + 0.55, 3), 0]
         bones.append({
-            "name": f"lid{side + 1}", "parent": "root", "pivot": [0, 0, 0],
-            "cubes": [{"origin": [0 if side > 0 else -half, round(lid_y, 2), -half], "size": [half, 0, 2 * half],
-                       "uv": {"up": face, "down": face}}],
+            "name": f"lid{index}", "parent": "root", "pivot": pivot, "rotation": [-90, 0, 0],
+            "cubes": [{"origin": [round(pivot[0] - width / 2, 3), round(pivot[1] - height / 2, 3), -0.5],
+                       "size": [width, height, 1], "uv": lid_uv}],
         })
     return geometry_file("geometry.craftedeffects.shield_dome", 64, 64, bones, bounds=(10, 7))
 
@@ -533,14 +599,33 @@ def bubble_geometry():
         ([-half, low, -half], [BUBBLE_SIZE, 0, BUBBLE_SIZE]),  # bottom
         ([-half, high, -half], [BUBBLE_SIZE, 0, BUBBLE_SIZE]),  # top
     ]
-    bones = [{"name": "root", "pivot": [0, 0, 0],
+    bones = [{"name": "root", "pivot": [0, centre, 0],
               "cubes": [{"origin": origin, "size": size, "uv": uv} for origin, size in sides]}]
     return geometry_file("geometry.craftedeffects.bubble", 16, 16, bones, bounds=(4, 4))
 
 
+BUBBLE_ANIMATION = "animation.craftedeffects.bubble.wobble"
+
+
+def bubble_animation():
+    """The bubble wobbles like jelly: each axis swells and shrinks at its own speed, and it tilts a little."""
+    return {
+        "format_version": "1.8.0",
+        "animations": {BUBBLE_ANIMATION: {
+            "loop": True,
+            "bones": {"root": {
+                "scale": ["1.0 + math.sin(query.life_time * 200) * 0.06",
+                          "1.0 + math.sin(query.life_time * 200 + 180) * 0.06",
+                          "1.0 + math.sin(query.life_time * 170 + 90) * 0.06"],
+                "rotation": ["math.sin(query.life_time * 110) * 4", 0, "math.sin(query.life_time * 90 + 60) * 4"],
+            }},
+        }},
+    }
+
+
 def bubble_texture():
-    """A diamond block, but brighter and only 30 % opaque: light cyan with white shine and a darker rim."""
-    alpha = 77  # 30 % of 255
+    """A diamond block, but brighter and 50 % see-through: light cyan with white shine and a darker rim."""
+    alpha = 128  # 50 % of 255
     base, light, shine, dark, rim = (165, 250, 245), (215, 255, 252), (250, 255, 255), (110, 225, 225), (85, 200, 210)
     pixels = []
     for y in range(16):
@@ -800,6 +885,20 @@ def generate_packs():
         write_json(BP_DIR / "recipes" / f"{item_name}.json", stealing_recipe_json(level))
         lang_lines.append(f"item.{full_id}.name={STEALING['name']} ({minutes} min)")
 
+    # Netherite Core and Netherite Mace (the crafted mace is turned into a real vanilla mace by the script).
+    for source, texture, stack in ((NETHERITE_CORE, netherite_core_texture(), 64), (NETHERITE_MACE, netherite_mace_texture(), 1)):
+        item_name = source["id"]
+        full_id = f"{NAMESPACE}:{item_name}"
+        texture_key = f"{NAMESPACE}_{item_name}"
+        custom = ART_DIR / f"{item_name}.png"
+        (RP_DIR / "textures" / "items" / f"{item_name}.png").write_bytes(custom.read_bytes() if custom.is_file() else texture)
+        texture_data[texture_key] = {"textures": f"textures/items/{item_name}"}
+        write_json(BP_DIR / "items" / f"{item_name}.json", item_json(full_id, texture_key, None, stack, stack == 1))
+        recipe = recipe_json(full_id, source["pattern"], source["ingredients"], source["unlock"])
+        recipe["minecraft:recipe_shaped"]["priority"] = source["priority"]
+        write_json(BP_DIR / "recipes" / f"{item_name}.json", recipe)
+        lang_lines.append(f"item.{full_id}.name={source['name']}")
+
     (RP_DIR / "textures" / "entity").mkdir(parents=True, exist_ok=True)
     (RP_DIR / f"{BUBBLE_TEXTURE}.png").write_bytes(bubble_texture())
     (RP_DIR / "textures" / "particle").mkdir(parents=True, exist_ok=True)
@@ -808,8 +907,10 @@ def generate_packs():
     for name, texture, geometry, build_geometry, material in FX_ENTITIES:
         identifier = f"{NAMESPACE}:{name}"
         write_json(BP_DIR / "entities" / f"{name}.json", fx_behavior(identifier))
-        write_json(RP_DIR / "entity" / f"{name}.entity.json", fx_client(identifier, texture, geometry, material))
+        write_json(RP_DIR / "entity" / f"{name}.entity.json", fx_client(
+            identifier, texture, geometry, material, BUBBLE_ANIMATION if name == "bubble" else None))
         write_json(RP_DIR / "models" / "entity" / f"{name}.geo.json", build_geometry())
+    write_json(RP_DIR / "animations" / "bubble.animation.json", bubble_animation())
     write_json(RP_DIR / "ui" / "hud_screen.json", hud_screen())
 
     write_json(RP_DIR / "textures" / "item_texture.json", {
@@ -857,6 +958,10 @@ def generate_script_data():
         },
         "stealing": {f"{NAMESPACE}:{stealing_id(level)}": minutes
                      for level, minutes in enumerate(STEALING["minutes"], start=1)},
+        "netheriteMace": {
+            "item": f"{NAMESPACE}:{NETHERITE_MACE['id']}",
+            "refund": recipe_items(NETHERITE_MACE["pattern"], NETHERITE_MACE["ingredients"]),
+        },
         "refund": {r["key"]: recipe_items(r["pattern"], r["ingredients"]) for r in RELICS},
     }
     body = json.dumps(data, indent=2, ensure_ascii=False)
@@ -999,8 +1104,8 @@ def generate_guide():
         "",
         "## Kampfmodus",
         "",
-        "Schlägst du einen anderen Spieler (oder er dich), seid ihr beide **15 Sekunden im Kampfmodus**. Jeder weitere "
-        "Treffer startet die 15 Sekunden neu. Im Kampfmodus kannst du **keine Elytra** benutzen (sie wandert ins "
+        "Schlägst du einen anderen Spieler (oder er dich), seid ihr beide **1 Minute im Kampfmodus**. Jeder weitere "
+        "Treffer startet die Minute neu. Im Kampfmodus kannst du **keine Elytra** benutzen (sie wandert ins "
         "Inventar), **keine Endkristalle** und **keine Seelenanker** benutzen oder platzieren. "
         "**Loggst du im Kampfmodus aus, stirbst du, sobald du wieder joinst.**",
         "",
@@ -1008,6 +1113,26 @@ def generate_guide():
         "",
         "Feueraspekt gibt es **nur auf Netherite-Schwertern**. Auf jedem anderen Item wird die Verzauberung entfernt, "
         "sobald es in deinem Inventar landet (Verzauberungsbücher behalten sie).",
+        "",
+        "## Lunge",
+        "",
+        "Lunge gibt es **nur auf Netherite-Speeren**. Von allen anderen Speeren wird sie im Inventar entfernt "
+        "(Verzauberungsbücher behalten sie).",
+        "",
+        "## Netherite Mace",
+        "",
+        "Die Netherite Mace gibt es **nur 1-mal pro Welt**. Sie hat immer **Dichte V** und **Windstoß III**. Craftest du "
+        "eine zweite, bekommst du die Zutaten zurück. Wird sie zerstört (Void, Lava, zerbrochen, 5 Minuten am Boden), "
+        "kann sie neu gecraftet werden. **Alle anderen Maces sind nicht verzauberbar**: Verzauberungen werden im "
+        "Inventar entfernt.",
+        "",
+        "**1. Netherite Core** (genau diese Anordnung – in jeder anderen wird daraus ein normaler Netheritbarren)",
+        "",
+        crafting_grid(NETHERITE_CORE["pattern"], NETHERITE_CORE["ingredients"]),
+        "",
+        "**2. Netherite Mace:** Netherite Core oben, Lohenrute direkt darunter.",
+        "",
+        f"Item-IDs: `{NAMESPACE}:{NETHERITE_CORE['id']}`, `{NAMESPACE}:{NETHERITE_MACE['id']}`",
         "",
     ]
     lines += [
@@ -1028,6 +1153,7 @@ def generate_guide():
         "| `/ce:name <effekt> <name>` | Benennt einen Effekt um, z. B. `/ce:name speed \"Sturmeffect\"`. |",
         "| `/ce:enable <effekt> <true\\|false>` | Schaltet einen Effekt ganz an oder aus (aus = nicht craftbar, keine Wirkung). |",
         "| `/ce:free <effekt>` | Gibt einen Effekt frei, damit er neu gecraftet werden kann. Die alte Kopie wird ungültig. |",
+        "| `/ce:freemace` | Gibt die Netherite Mace frei, damit sie neu gecraftet werden kann. Die alte wird ungültig. |",
         "| `/ce:give <effekt> [spieler]` | Gibt einen Effekt direkt (nur wenn er gerade frei ist). |",
         "| `/ce:stealing [spieler]` | Gibt eine Stealing-Flasche (die längste). |",
         "| `/ce:pvp <true\\|false>` | Schaltet Schaden der Effekt-Angriffe gegen Spieler an oder aus. |",

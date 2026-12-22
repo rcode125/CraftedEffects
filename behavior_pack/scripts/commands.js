@@ -4,6 +4,7 @@ import {
   RELIC_KEYS, attackLabel, boostLabel, effectLabel, getConfig, isRelicKey, relicConfig, resetConfig, saveConfig, setLevel,
 } from "./config.js";
 import { freeRelic, isRelicFree, newRelicItem, relicStatus } from "./registry.js";
+import { freeMace, maceStatus } from "./netheritemace.js";
 import { STEALING_IDS } from "./stealing.js";
 
 const RELIC_ENUM = "ce:relic";
@@ -52,6 +53,7 @@ const COMMANDS = [
         const effect = relic.effectOn === false ? `§8${effectLabel(relic, key)} (aus)` : `§a${effectLabel(relic, key)}`;
         return `§e${key}§r ${relic.name}: ${effect}§r (Level ${relic.level}/${relic.maxLevel}), §c${attackLabel(relic)}§r, §bBoost ${boostLabel(relic)}§r – §7${state}`;
       });
+      lines.push(`§5Netherite Mace§r – §7${maceStatus()}`);
       lines.push(`§7PvP: ${getConfig().pvp ? "an" : "aus"}`);
       return ok(lines.join("\n"));
     },
@@ -165,6 +167,14 @@ const COMMANDS = [
         if (wasTaken) world.sendMessage(`§e${relicConfig(key).name} kann wieder gecraftet werden.`);
       });
       return ok(`Effekt ${key} ist frei. Eine noch vorhandene alte Kopie wird ungültig, sobald ein neuer gecraftet wird.`);
+    },
+  },
+  {
+    name: "ce:freemace",
+    description: "Gibt die Netherite Mace frei, damit sie neu gecraftet werden kann",
+    run(_origin) {
+      later(() => freeMace());
+      return ok("Die Netherite Mace ist frei. Eine noch vorhandene alte Kopie wird ungültig.");
     },
   },
   {

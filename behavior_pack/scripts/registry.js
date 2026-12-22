@@ -133,7 +133,7 @@ function refundIngredients(player, key) {
   }
 }
 
-function giveOrDrop(player, itemStack) {
+export function giveOrDrop(player, itemStack) {
   const leftover = player.getComponent("minecraft:inventory")?.container?.addItem(itemStack);
   if (leftover) player.dimension.spawnItem(leftover, player.location);
 }
@@ -274,7 +274,7 @@ function playerHasSerial(key, serial) {
   return false;
 }
 
-function hopperNearby(dimension, location) {
+export function hopperNearby(dimension, location) {
   for (let dx = -1; dx <= 1; dx++) {
     for (let dy = -2; dy <= 0; dy++) {
       for (let dz = -1; dz <= 1; dz++) {

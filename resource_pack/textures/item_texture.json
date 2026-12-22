@@ -31,6 +31,12 @@
     },
     "craftedeffects_stealing": {
       "textures": "textures/items/stealing"
+    },
+    "craftedeffects_netherite_core": {
+      "textures": "textures/items/netherite_core"
+    },
+    "craftedeffects_netherite_mace": {
+      "textures": "textures/items/netherite_mace"
     }
   }
 }

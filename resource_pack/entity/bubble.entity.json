@@ -14,7 +14,15 @@
       },
       "render_controllers": [
         "controller.render.default"
-      ]
+      ],
+      "animations": {
+        "idle": "animation.craftedeffects.bubble.wobble"
+      },
+      "scripts": {
+        "animate": [
+          "idle"
+        ]
+      }
     }
   }
 }

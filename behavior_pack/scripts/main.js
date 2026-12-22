@@ -11,7 +11,8 @@ import { onDiademUse } from "./diadem.js";
 import { setupProtection } from "./protection.js";
 import { drinkStealing, setupStealing } from "./stealing.js";
 import { setupCombat } from "./combat.js";
-import { setupFireAspect } from "./fireaspect.js";
+import { setupEnchantRules } from "./enchantrules.js";
+import { setupNetheriteMace } from "./netheritemace.js";
 import { hasDragonEgg } from "./dragonegg.js";
 
 const RELIC_COMPONENT = "craftedeffects:relic";
@@ -55,7 +56,8 @@ setupFx();
 setupWater();
 setupStealing();
 setupCombat();
-setupFireAspect();
+setupEnchantRules();
+setupNetheriteMace();
 
 const activeRelics = new Map(); // player id -> relic keys currently carried
 let reportedUnreadable = false;

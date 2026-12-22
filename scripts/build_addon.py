@@ -67,7 +67,8 @@ def validate_relics():
     recipe_names = [content.relic_id(r) for r in content.RELICS] + ["diadem"]
     stealing_names = [content.stealing_id(level) for level in range(1, len(content.STEALING["minutes"]) + 1)]
     bottle_name = content.AMETHYST_BOTTLE["id"]
-    item_names = recipe_names + stealing_names + [bottle_name]
+    mace_names = [content.NETHERITE_CORE["id"], content.NETHERITE_MACE["id"]]
+    item_names = recipe_names + stealing_names + [bottle_name] + mace_names
     for folder, names in (("items", item_names), ("recipes", item_names)):
         expected_files = {f"{name}.json" for name in names}
         found = {p.name for p in (BP_DIR / folder).glob("*.json")}
@@ -94,7 +95,7 @@ def validate_relics():
         if is_relic and components["minecraft:max_stack_size"] != 1:
             fail(f"{name}: relics must not stack (needed for serial numbers)")
         component = "relic" if is_relic else "stealing" if name in stealing_names else name
-        if name != bottle_name and f"{content.NAMESPACE}:{component}" not in components:
+        if name not in (bottle_name, *mace_names) and f"{content.NAMESPACE}:{component}" not in components:
             fail(f"{name}: missing {component} custom component")
         texture_key = components["minecraft:icon"]["textures"]["default"]
         if texture_key not in textures:

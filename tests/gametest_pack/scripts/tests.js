@@ -3,7 +3,7 @@
 //
 // Tests run in parallel and every relic exists only once per world, so each test
 // owns one relic and checks several things with it one after another.
-import { EquipmentSlot, GameMode, ItemStack, ItemTypes, world } from "@minecraft/server";
+import { EnchantmentTypes, EquipmentSlot, GameMode, ItemStack, ItemTypes, world } from "@minecraft/server";
 import { LookDuration, registerAsync } from "@minecraft/server-gametest";
 
 const TAG = "craftedeffects";
@@ -379,6 +379,7 @@ test("water_depth_strider_carried_and_bubble_on_player", 600, async (gameTest) =
   }
   victim.stopMoving();
   const moved = flatDistance(victim.location, start);
+  gameTest.assert(victim.location.y - start.y > 0.8, `Blase schwebt nicht nach oben (${(victim.location.y - start.y).toFixed(1)} Blöcke)`);
   gameTest.assert(moved < 1, `Gefangener Spieler ist ${moved.toFixed(1)} Blöcke entkommen`);
   gameTest.assert(health(victim) < before, "Wasserblase macht dem Spieler keinen Schaden");
 
@@ -398,17 +399,53 @@ test("water_depth_strider_carried_and_bubble_on_player", 600, async (gameTest) =
 
 // ---------------------------------------------------------------- stealing
 
-test("stealing_is_brewed_from_an_ominous_bottle", 600, async (gameTest) => {
+test("amethyst_bottle_is_brewed_from_a_water_bottle", 600, async (gameTest) => {
   const spot = { x: 11, y: FLOOR + 1, z: 11 };
   gameTest.setBlockType("minecraft:brewing_stand", spot);
   await gameTest.idle(2);
   const container = gameTest.getBlock(spot).getComponent("minecraft:inventory").container;
   container.setItem(0, new ItemStack("minecraft:amethyst_shard", 1));
-  container.setItem(1, new ItemStack("minecraft:ominous_bottle", 1));
+  container.setItem(1, new ItemStack("minecraft:potion", 1));
   container.setItem(4, new ItemStack("minecraft:blaze_powder", 1));
-  await waitFor(gameTest, 500, `Braustand hat keine Stealing-Flasche gebraut (Slot 1: ${container.getItem(1)?.typeId})`, () =>
-    container.getItem(1)?.typeId === "craftedeffects:stealing_1",
+  await waitFor(gameTest, 500, `Braustand hat keine Amethysed Bottle gebraut (Slot 1: ${container.getItem(1)?.typeId})`, () =>
+    container.getItem(1)?.typeId === "craftedeffects:amethyst_bottle",
   );
+  gameTest.succeed();
+});
+
+// ---------------------------------------------------------------- maces and spears
+
+function enchanted(typeId, enchantment, level) {
+  const item = new ItemStack(typeId, 1);
+  item.getComponent("minecraft:enchantable").addEnchantment({ type: EnchantmentTypes.get(enchantment), level });
+  return item;
+}
+
+const levelOf = (item, id) => item?.getComponent("minecraft:enchantable")?.getEnchantment(id)?.level ?? 0;
+
+test("netherite_mace_is_unique_and_enchant_rules", 400, async (gameTest) => {
+  command(gameTest, "ce:freemace");
+  await gameTest.idle(2);
+  const player = spawnPlayer(gameTest, 4, 4, "ce_netherite");
+  const items = inventory(player);
+  items.setItem(3, new ItemStack("craftedeffects:netherite_mace", 1));
+  await waitFor(gameTest, 40, "Netherite Mace wurde nicht erzeugt", () => items.getItem(3)?.typeId === "minecraft:mace");
+  gameTest.assert(levelOf(items.getItem(3), "density") === 5, "Dichte V fehlt");
+  gameTest.assert(levelOf(items.getItem(3), "wind_burst") === 3, "Windstoß III fehlt");
+
+  items.setItem(4, new ItemStack("craftedeffects:netherite_mace", 1));
+  await waitFor(gameTest, 40, "Zutaten der zweiten Mace nicht zurückgegeben", () =>
+    countItems(player, "craftedeffects:netherite_core") === 1 && countItems(player, "minecraft:blaze_rod") === 1);
+  gameTest.assert(countItems(player, "minecraft:mace") === 1, "Es gibt mehr als eine Netherite Mace");
+
+  items.setItem(10, enchanted("minecraft:mace", "density", 2));
+  items.setItem(11, enchanted("minecraft:diamond_spear", "lunge", 1));
+  items.setItem(12, enchanted("minecraft:netherite_spear", "lunge", 1));
+  await gameTest.idle(45);
+  gameTest.assert(levelOf(items.getItem(10), "density") === 0, "Normale Mace blieb verzaubert");
+  gameTest.assert(levelOf(items.getItem(11), "lunge") === 0, "Lunge blieb auf dem Diamantspeer");
+  gameTest.assert(levelOf(items.getItem(12), "lunge") === 1, "Lunge fehlt auf dem Netherite-Speer");
+  gameTest.assert(levelOf(items.getItem(3), "density") === 5, "Netherite Mace hat ihre Verzauberung verloren");
   gameTest.succeed();
 });
 

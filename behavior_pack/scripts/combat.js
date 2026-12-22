@@ -1,11 +1,11 @@
 import { EquipmentSlot, system, world } from "@minecraft/server";
 
-// Combat mode: a player who hits another player (and the one hit) is in combat for 15 s; every
-// further hit starts the 15 s again. In combat: no elytra (it is moved into the inventory),
+// Combat mode: a player who hits another player (and the one hit) is in combat for 1 min; every
+// further hit starts the minute again. In combat: no elytra (it is moved into the inventory),
 // no end crystals and no respawn anchors (neither used nor placed). Logging out in combat
 // kills the player as soon as they join again.
 
-const COMBAT_TICKS = 15 * 20;
+const COMBAT_TICKS = 60 * 20;
 const CHECK_TICKS = 5;
 const PROPERTY = "ce:in_combat"; // stays set while offline: logging out in combat = death on rejoin
 const ELYTRA = "minecraft:elytra";
@@ -23,7 +23,7 @@ function startCombat(player) {
   combatUntil.set(player.id, system.currentTick + COMBAT_TICKS);
   if (!fresh) return;
   player.setDynamicProperty(PROPERTY, true);
-  player.onScreenDisplay.setActionBar("§cKampfmodus (15 s): keine Elytra, Endkristalle und Seelenanker. Ausloggen = Tod!");
+  player.onScreenDisplay.setActionBar("§cKampfmodus (1 min): keine Elytra, Endkristalle und Seelenanker. Ausloggen = Tod!");
 }
 
 function endCombat(player, message) {
