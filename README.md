@@ -24,14 +24,14 @@ Add-on für Minecraft **Bedrock Edition 26.3**, für **normale Welten und Realms
 ## Installation – normale Welt
 
 1. Alte Versionen (Eternal Elixir, 9x Mace) in der Welt deaktivieren und unter *Einstellungen → Speicher* löschen.
-2. Die heruntergeladene `CraftedEffects-<version>.mcaddon` öffnen (oder selbst gebaut: `build/CraftedEffects-9.1.0.mcaddon`); Minecraft importiert beide Packs.
-3. Welt bearbeiten → **Verhaltenspakete**: *CraftedEffects Behavior Pack v9.1.0* aktivieren (das Ressourcenpaket wird automatisch mit aktiviert).
+2. Die heruntergeladene `CraftedEffects-<version>.mcaddon` öffnen (oder selbst gebaut: `build/CraftedEffects-10.0.0.mcaddon`); Minecraft importiert beide Packs.
+3. Welt bearbeiten → **Verhaltenspakete**: *CraftedEffects Behavior Pack v10.0.0* aktivieren (das Ressourcenpaket wird automatisch mit aktiviert).
 4. Es werden **keine Experimente** und **keine Cheats** benötigt.
 
 ## Installation – Realm
 
 1. Das `.mcaddon` wie oben importieren.
-2. *Realm bearbeiten → Verhaltenspakete* → *CraftedEffects Behavior Pack v9.1.0* aktivieren und bestätigen. Alternativ: das Add-on in einer lokalen Welt aktivieren und diese über *Welt ersetzen* hochladen.
+2. *Realm bearbeiten → Verhaltenspakete* → *CraftedEffects Behavior Pack v10.0.0* aktivieren und bestätigen. Alternativ: das Add-on in einer lokalen Welt aktivieren und diese über *Welt ersetzen* hochladen.
 3. Admin-Befehle funktionieren für Spieler mit **Operator**-Rechten (Realm-Einstellungen → Mitglieder → Operator).
 
 ## Kurzüberblick
